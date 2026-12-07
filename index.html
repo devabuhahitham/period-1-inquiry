@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بوابة الاستعلام عن نتائج الطلاب | Student Inquiry Portal (1448 - Sem 1)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-dark: #0a365c;
+      --accent: #0ea5e9;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --danger-bg: #fee2e2;
+      --danger-text: #991b1b;
+      --info-bg: #e0f2fe;
+      --info-text: #075985;
+      --neutral-bg: #f1f5f9;
+      --neutral-text: #475569;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Cairo', 'Inter', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fff;
+      padding: 2rem 1rem 3.5rem;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(15, 76, 129, 0.15);
+    }
+    header h1 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      margin-bottom: 0.25rem;
+    }
+    header p {
+      font-size: 0.95rem;
+      opacity: 0.9;
+    }
+    .container {
+      max-width: 960px;
+      width: 100%;
+      margin: -2.2rem auto 2rem;
+      padding: 0 1rem;
+      flex: 1;
+    }
+    .search-card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 1.75rem;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
+      border: 1px solid var(--border);
+      margin-bottom: 1.5rem;
+    }
+    .search-label {
+      display: block;
+      font-weight: 700;
+      font-size: 1.05rem;
+      margin-bottom: 0.75rem;
+      color: var(--primary-dark);
+    }
+    .search-box {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .search-input {
+      flex: 1;
+      min-width: 240px;
+      padding: 0.85rem 1.15rem;
+      font-size: 1.1rem;
+      font-family: 'Inter', 'Cairo', sans-serif;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      direction: ltr;
+      text-align: right;
+    }
+    .search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.12);
+    }
+    .btn {
+      padding: 0.85rem 1.75rem;
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: 'Cairo', sans-serif;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+      padding: 0.5rem 1rem;
+      font-size: 0.9rem;
+    }
+    .btn-outline:hover {
+      background: #f0f7ff;
+    }
+    .error-msg {
+      margin-top: 0.85rem;
+      padding: 0.75rem 1rem;
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border-radius: 8px;
+      font-weight: 600;
+      display: none;
+    }
+    #report-section {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .student-header {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 1.5rem;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+      margin-bottom: 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .student-info h2 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+    .student-meta {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-top: 0.35rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+    .meta-pill {
+      background: var(--bg);
+      padding: 0.2rem 0.75rem;
+      border-radius: 999px;
+      color: var(--text);
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    .stat-card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 1.25rem;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    .stat-title {
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+    }
+    .stat-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--primary);
+      font-family: 'Inter', sans-serif;
+    }
+    .stat-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 0.2rem;
+    }
+    .missing-alert {
+      background: #fffbeb;
+      border: 1.5px solid #f59e0b;
+      border-radius: 14px;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    .missing-alert.all-clear {
+      background: #f0fdf4;
+      border-color: #22c55e;
+    }
+    .missing-alert h3 {
+      font-size: 1.1rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .missing-alert.all-clear h3 {
+      color: #166534;
+    }
+    .missing-alert:not(.all-clear) h3 {
+      color: #92400e;
+    }
+    .missing-list {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+    .missing-list li {
+      background: rgba(255,255,255,0.85);
+      padding: 0.5rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      color: #78350f;
+    }
+    .section-card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 1.5rem;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+      margin-bottom: 1.25rem;
+    }
+    .section-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--bg);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+    th, td {
+      padding: 0.75rem 0.85rem;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: var(--bg);
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .badge-success { background: var(--success-bg); color: var(--success-text); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger-text); }
+    .badge-info { background: var(--info-bg); color: var(--info-text); }
+    .badge-neutral { background: var(--neutral-bg); color: var(--neutral-text); }
+
+    .hw-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+    .hw-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      background: #fafafa;
+    }
+    .hw-box-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+    .hw-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.45rem 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.9rem;
+    }
+    .hw-item:last-child {
+      border-bottom: none;
+    }
+    .note-footer {
+      font-size: 0.85rem;
+      color: var(--muted);
+      background: var(--card);
+      padding: 1rem 1.25rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-top: 1rem;
+    }
+    footer {
+      text-align: center;
+      padding: 1.25rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    @media print {
+      body { background: #fff; }
+      header { padding: 1rem; background: #0f4c81 !important; -webkit-print-color-adjust: exact; }
+      .search-card, .no-print { display: none !important; }
+      .container { margin: 0; max-width: 100%; }
+      .section-card, .stat-card, .student-header, .missing-alert { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>بوابة الاستعلام عن درجات وأعمال الطلاب</h1>
+    <p>Student Academic & Missing Work Inquiry Portal — Semester 1 (1448)</p>
+  </header>
+
+  <div class="container">
+    <div class="search-card">
+      <label class="search-label" for="studentIdInput">أدخل رقم الهوية الوطنية / الإقامة للطالب (Enter Student ID Number):</label>
+      <div class="search-box">
+        <input
+          type="text"
+          id="studentIdInput"
+          class="search-input"
+          placeholder="مثال: 1170563744"
+          inputmode="numeric"
+          autocomplete="off"
+        />
+        <button class="btn btn-primary" onclick="searchStudent()">
+          <span>استعلام / Search</span>
+        </button>
+      </div>
+      <div id="errorMsg" class="error-msg"></div>
+    </div>
+
+    <div id="report-section">
+      <div class="student-header">
+        <div class="student-info">
+          <h2 id="stName">—</h2>
+          <div class="student-meta">
+            <span class="meta-pill">رقم الهوية (ID): <strong id="stId" style="font-family:Inter,sans-serif;">—</strong></span>
+            <span class="meta-pill">الفصل (Class): <strong id="stClass" style="font-family:Inter,sans-serif;">—</strong></span>
+            <span class="meta-pill">الصف (Grade): <strong id="stGrade">—</strong></span>
+          </div>
+        </div>
+        <button class="btn btn-outline no-print" onclick="window.print()">طباعة التقرير / Print Report</button>
+      </div>
+
+      <!-- Summary KPIs -->
+      <div class="summary-grid">
+        <div class="stat-card">
+          <div class="stat-title">المجموع الكلي (Total Score)</div>
+          <div class="stat-value"><span id="stTotal">0</span> <span style="font-size:1rem;color:var(--muted);">/ 60</span></div>
+          <div class="stat-sub">الاختبارات + المهام الأدائية والمشاركة</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-title">التقويمات الشفهية والتحريرية</div>
+          <div class="stat-value"><span id="stTests20">0</span> <span style="font-size:1rem;color:var(--muted);">/ 20</span></div>
+          <div class="stat-sub">Tests Score (Missing tests averaged)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-title">المهام الأدائية والمشاركة</div>
+          <div class="stat-value"><span id="stPerf40">0</span> <span style="font-size:1rem;color:var(--muted);">/ 40</span></div>
+          <div class="stat-sub">Homeworks (30) + Participation (10)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-title">نقاط المشاركة (ClassDojo)</div>
+          <div class="stat-value"><span id="stPartScore">0</span> <span style="font-size:1rem;color:var(--muted);">/ 10</span></div>
+          <div class="stat-sub" id="stDojoDetail">—</div>
+        </div>
+      </div>
+
+      <!-- Missing Items Highlight Box -->
+      <div id="missingAlert" class="missing-alert">
+        <h3 id="missingTitle">—</h3>
+        <ul id="missingList" class="missing-list"></ul>
+      </div>
+
+      <!-- Detailed Tests Table -->
+      <div class="section-card">
+        <div class="section-title">
+          <span>أولاً: تفاصيل الاختبارات (Unit Tests Breakdown)</span>
+          <span style="font-size:0.85rem;font-weight:600;color:var(--muted);">من 20 درجة</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>الاختبار (Unit Test)</th>
+                <th>الدرجة المرصودة (Score)</th>
+                <th>الدرجة العظمى (Max)</th>
+                <th>الحالة (Status)</th>
+              </tr>
+            </thead>
+            <tbody id="testsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Detailed Homework & Performance Tasks -->
+      <div class="section-card">
+        <div class="section-title">
+          <span>ثانياً: تفاصيل المهام الأدائية والواجبات (Homeworks & Projects)</span>
+          <span style="font-size:0.85rem;font-weight:600;color:var(--muted);">من 30 درجة (10 لكل قسم)</span>
+        </div>
+        <div class="hw-grid" id="hwGrid"></div>
+      </div>
+
+      <div class="note-footer">
+        <strong>ملاحظات آلية الاحتساب (Scoring Notes):</strong>
+        <ul style="margin-right:1.25rem;margin-top:0.35rem;">
+          <li><strong>الاختبارات المفقودة (Missing / Averaged):</strong> الاختبار الذي لم يُرصد للطالب (أو اختبار الوحدة الثالثة الموحد) يتم تعويضه تلقائياً بمتوسط درجات الطالب في الاختبارات الفعلية التي أداها.</li>
+          <li><strong>الواجبات والمشاريع:</strong> "مكتمل (1)" يُحتسب بدرجة كاملة، بينما "غير مكتمل (0)" أو "مفقود (Missing)" يُحتسب بـ (0) في المجموع الحالي.</li>
+          <li><strong>المشاركة (ClassDojo):</strong> المستوى المرتفع (165+ نقطة) = 10/10، المتوسط (100–164) = 8/10، المنخفض (أقل من 100) = 6/10.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    بوابة الاستعلام الأكاديمي — الفصل الدراسي الأول 1448هـ
+  </footer>
+
+  <script>
+    const DB = {"weights":{"1":{"t_max":[10.0,8.0,10.0,10.0],"speaking_items":4,"writing_items":4,"project_items":3,"pts_speaking":2.5,"pts_writing":2.5,"pts_project":3.33333333333333},"2":{"t_max":[9.0,8.0,10.0,10.0],"speaking_items":4,"writing_items":4,"project_items":2,"pts_speaking":2.5,"pts_writing":2.5,"pts_project":5.0}},"students":[{"n":"أصيل حازم محمد الاحمد","id":"1170563744","c":"1-1","g":"1","t":[{"unit":1,"score":4.0,"max":10.0,"status":"completed"},{"unit":2,"score":3.2,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":4.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":4.0,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,1,0,0],"hp":[0,0,"missing",0],"dp":152,"db":"Mid","ps":8,"t20":8.0,"p40":10.5,"tot":18.5},{"n":"تركي حمد عبدالعزيز الهذيل","id":"1167130218","c":"1-1","g":"1","t":[{"unit":1,"score":9.0,"max":10.0,"status":"completed"},{"unit":2,"score":7.6,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":9.5,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":10.0,"max":10.0,"status":"completed"}],"hs":[1,0,0,1],"hw":[1,0,0,0],"hp":[1,1,"missing",1],"dp":253,"db":"High","ps":10,"t20":19.0,"p40":27.5,"tot":46.5},{"n":"تميم أمين بن سليمان الدخيل","id":"1170567190","c":"1-1","g":"1","t":[{"unit":1,"score":7.0,"max":10.0,"status":"completed"},{"unit":2,"score":6.0,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":7.5,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":8.0,"max":10.0,"status":"completed"}],"hs":[0,1,0,0],"hw":[1,1,0,1],"hp":[0,0,"missing",1],"dp":229,"db":"High","ps":10,"t20":15.0,"p40":23.33,"tot":38.33},{"n":"تميم أنس عبدالرحمن المحمود","id":"1170261455","c":"1-1","g":"1","t":[{"unit":1,"score":7.0,"max":10.0,"status":"completed"},{"unit":2,"score":6.8,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":8.5,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":10.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,1],"hw":[0,0,0,1],"hp":[0,0,"missing",1],"dp":115,"db":"Mid","ps":8,"t20":17.0,"p40":16.33,"tot":33.33},{"n":"تميم خالد محمد العصيمي","id":"1166548899","c":"1-1","g":"1","t":[{"unit":1,"score":9.0,"max":10.0,"status":"completed"},{"unit":2,"score":7.6,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":9.5,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":10.0,"max":10.0,"status":"completed"}],"hs":[1,0,1,0],"hw":[1,0,1,1],"hp":[1,1,"missing",0],"dp":184,"db":"High","ps":10,"t20":19.0,"p40":29.17,"tot":48.17},{"n":"جابر عبدالله عبدالعزيز البكري","id":"1170125130","c":"1-1","g":"1","t":[{"unit":1,"score":0.0,"max":10.0,"status":"missing_no_tests"},{"unit":2,"score":0.0,"max":8.0,"status":"missing_no_tests"},{"unit":3,"score":0.0,"max":10.0,"status":"missing_no_tests"},{"unit":4,"score":0.0,"max":10.0,"status":"missing_no_tests"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":23,"db":"Low","ps":6,"t20":0.0,"p40":6.0,"tot":6.0},{"n":"جراح فهد بن سعود العتيبي","id":"1170543993","c":"1-1","g":"1","t":[{"unit":1,"score":7.0,"max":10.0,"status":"completed"},{"unit":2,"score":5.6,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":7.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":7.0,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":132,"db":"Mid","ps":8,"t20":14.0,"p40":8.0,"tot":22.0},{"n":"سلطان فواز علي الغامدي","id":"1171856030","c":"1-1","g":"1","t":[{"unit":1,"score":6.0,"max":10.0,"status":"completed"},{"unit":2,"score":4.8,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":6.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":6.0,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,1],"hp":[0,0,"missing",0],"dp":235,"db":"High","ps":10,"t20":12.0,"p40":12.5,"tot":24.5},{"n":"سلطان محمد بن عبدالله القاضي","id":"1170873069","c":"1-1","g":"1","t":[{"unit":1,"score":0.0,"max":10.0,"status":"missing_no_tests"},{"unit":2,"score":0.0,"max":8.0,"status":"missing_no_tests"},{"unit":3,"score":0.0,"max":10.0,"status":"missing_no_tests"},{"unit":4,"score":0.0,"max":10.0,"status":"missing_no_tests"}],"hs":["missing","missing","missing","missing"],"hw":["missing","missing","missing","missing"],"hp":["missing","missing","missing","missing"],"dp":95,"db":"Low","ps":6,"t20":0.0,"p40":6.0,"tot":6.0},{"n":"سلمان فيصل سلمان الشويعر","id":"1166987527","c":"1-1","g":"1","t":[{"unit":1,"score":7.0,"max":10.0,"status":"completed"},{"unit":2,"score":6.8,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":8.5,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":10.0,"max":10.0,"status":"completed"}],"hs":[1,1,1,1],"hw":[1,1,1,1],"hp":[1,1,"missing",1],"dp":254,"db":"High","ps":10,"t20":17.0,"p40":40.0,"tot":57.0},{"n":"سليمان فهد بن عبدالرحمن العبداللطيف","id":"1166628832","c":"1-1","g":"1","t":[{"unit":1,"score":5.0,"max":10.0,"status":"completed"},{"unit":2,"score":4.4,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":5.5,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":6.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[1,0,0,0],"hp":[0,0,"missing",0],"dp":156,"db":"Mid","ps":8,"t20":11.0,"p40":10.5,"tot":21.5},{"n":"ضاري احمد سليمان الدخيل الله","id":"1170383978","c":"1-1","g":"1","t":[{"unit":1,"score":5.0,"max":10.0,"status":"completed"},{"unit":2,"score":4.0,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":5.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":5.0,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":170,"db":"High","ps":10,"t20":10.0,"p40":10.0,"tot":20.0},{"n":"عاصم سليمان احمد الجبر","id":"1170662827","c":"1-1","g":"1","t":[{"unit":1,"score":8.0,"max":10.0,"status":"completed"},{"unit":2,"score":7.2,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":9.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":10.0,"max":10.0,"status":"completed"}],"hs":[0,1,0,0],"hw":[1,1,0,1],"hp":[1,0,"missing",1],"dp":206,"db":"High","ps":10,"t20":18.0,"p40":26.67,"tot":44.67},{"n":"عبدالرحمن عبدالعزيز عبدالرحمن البازعي","id":"1167558889","c":"1-1","g":"1","t":[{"unit":1,"score":8.0,"max":10.0,"status":"completed"},{"unit":2,"score":6.4,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":8.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":8.0,"max":10.0,"status":"missing_averaged"}],"hs":[1,1,1,0],"hw":[1,1,1,1],"hp":[1,1,"missing",0],"dp":176,"db":"High","ps":10,"t20":16.0,"p40":34.17,"tot":50.17},{"n":"عبدالرحمن محمد بن عبدالرحمن العنقري","id":"1167367844","c":"1-1","g":"1","t":[{"unit":1,"score":6.0,"max":10.0,"status":"completed"},{"unit":2,"score":6.0,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":7.5,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":9.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":180,"db":"High","ps":10,"t20":15.0,"p40":10.0,"tot":25.0},{"n":"عبدالرزاق ابراهيم عبدالله الحسين","id":"1169107081","c":"1-1","g":"1","t":[{"unit":1,"score":6.0,"max":10.0,"status":"completed"},{"unit":2,"score":6.4,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":8.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":10.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[1,1,0,0],"hp":[0,0,"missing",0],"dp":151,"db":"Mid","ps":8,"t20":16.0,"p40":13.0,"tot":29.0},{"n":"عبدالعزيز مقحم عبدالله المقحم","id":"1168298733","c":"1-1","g":"1","t":[{"unit":1,"score":3.0,"max":10.0,"status":"completed"},{"unit":2,"score":2.4,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":3.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":3.0,"max":10.0,"status":"missing_averaged"}],"hs":[1,1,1,1],"hw":[1,1,1,0],"hp":[1,1,"missing",1],"dp":161,"db":"Mid","ps":8,"t20":6.0,"p40":35.5,"tot":41.5},{"n":"عبدالله بسام عبدالله السلطان","id":"1172260596","c":"1-1","g":"1","t":[{"unit":1,"score":10.0,"max":10.0,"status":"completed"},{"unit":2,"score":8.0,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":10.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":10.0,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,1],"hp":[0,0,"missing",0],"dp":185,"db":"High","ps":10,"t20":20.0,"p40":12.5,"tot":32.5},{"n":"عبدالله بن عبدالسلام بن عبدالله السديس","id":"1170898215","c":"1-1","g":"1","t":[{"unit":1,"score":7.0,"max":10.0,"status":"completed"},{"unit":2,"score":5.6,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":7.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":7.0,"max":10.0,"status":"missing_averaged"}],"hs":[1,1,1,1],"hw":[1,1,1,1],"hp":[1,1,"missing",1],"dp":268,"db":"High","ps":10,"t20":14.0,"p40":40.0,"tot":54.0},{"n":"عبدالله سعد حسن القحطاني","id":"1170354680","c":"1-1","g":"1","t":[{"unit":1,"score":10.0,"max":10.0,"status":"completed"},{"unit":2,"score":8.0,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":10.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":10.0,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":193,"db":"High","ps":10,"t20":20.0,"p40":10.0,"tot":30.0},{"n":"عبدالله عبدالعزيز بن محمد السعيد","id":"1170539447","c":"1-1","g":"1","t":[{"unit":1,"score":9.0,"max":10.0,"status":"completed"},{"unit":2,"score":6.8,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":8.5,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":8.0,"max":10.0,"status":"completed"}],"hs":[1,0,0,0],"hw":[1,0,0,0],"hp":[1,1,"missing",0],"dp":204,"db":"High","ps":10,"t20":17.0,"p40":21.67,"tot":38.67},{"n":"عبدالله عمر عبدالله اللاحم","id":"1167189834","c":"1-1","g":"1","t":[{"unit":1,"score":3.0,"max":10.0,"status":"completed"},{"unit":2,"score":3.2,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":4.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":5.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,1],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":130,"db":"Mid","ps":8,"t20":8.0,"p40":10.5,"tot":18.5},{"n":"عبدالله فيصل عبدالعزيز المحيميد","id":"1170840795","c":"1-1","g":"1","t":[{"unit":1,"score":0.0,"max":10.0,"status":"missing_no_tests"},{"unit":2,"score":0.0,"max":8.0,"status":"missing_no_tests"},{"unit":3,"score":0.0,"max":10.0,"status":"missing_no_tests"},{"unit":4,"score":0.0,"max":10.0,"status":"missing_no_tests"}],"hs":["missing","missing","missing","missing"],"hw":["missing","missing","missing","missing"],"hp":["missing","missing","missing","missing"],"dp":5,"db":"Low","ps":6,"t20":0.0,"p40":6.0,"tot":6.0},{"n":"عبدالملك محمد عبدالعزيز الفهاد","id":"1167333853","c":"1-1","g":"1","t":[{"unit":1,"score":9.0,"max":10.0,"status":"completed"},{"unit":2,"score":7.2,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":9.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":9.0,"max":10.0,"status":"completed"}],"hs":[1,1,0,0],"hw":[1,1,0,1],"hp":[1,0,"missing",1],"dp":222,"db":"High","ps":10,"t20":18.0,"p40":29.17,"tot":47.17},{"n":"عبيد هادي بن محمد ال رشيد","id":"1184226767","c":"1-1","g":"1","t":[{"unit":1,"score":1.0,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":0.8,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":1.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":1.0,"max":10.0,"status":"completed"}],"hs":[1,1,1,1],"hw":[1,1,1,1],"hp":[1,1,"missing",1],"dp":186,"db":"High","ps":10,"t20":2.0,"p40":40.0,"tot":42.0},{"n":"عزام هشام عبدالله الغامدي","id":"1167577343","c":"1-1","g":"1","t":[{"unit":1,"score":0.0,"max":10.0,"status":"missing_no_tests"},{"unit":2,"score":0.0,"max":8.0,"status":"missing_no_tests"},{"unit":3,"score":0.0,"max":10.0,"status":"missing_no_tests"},{"unit":4,"score":0.0,"max":10.0,"status":"missing_no_tests"}],"hs":[0,0,0,0],"hw":[0,0,0,1],"hp":[0,0,"missing",0],"dp":109,"db":"Mid","ps":8,"t20":0.0,"p40":10.5,"tot":10.5},{"n":"غسان أحمد صالح العريني","id":"1167099041","c":"1-1","g":"1","t":[{"unit":1,"score":4.0,"max":10.0,"status":"completed"},{"unit":2,"score":2.4,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":3.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":2.0,"max":10.0,"status":"completed"}],"hs":[0,1,0,0],"hw":[0,1,0,0],"hp":[0,0,"missing",0],"dp":203,"db":"High","ps":10,"t20":6.0,"p40":15.0,"tot":21.0},{"n":"فهد صالح محمد المسيطير","id":"1173824093","c":"1-1","g":"1","t":[{"unit":1,"score":8.0,"max":10.0,"status":"completed"},{"unit":2,"score":7.2,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":9.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":10.0,"max":10.0,"status":"completed"}],"hs":[0,1,1,0],"hw":[1,0,1,1],"hp":[0,1,"missing",0],"dp":276,"db":"High","ps":10,"t20":18.0,"p40":25.83,"tot":43.83},{"n":"فهد محمد ابراهيم العتيبي","id":"1170510372","c":"1-1","g":"1","t":[{"unit":1,"score":0.0,"max":10.0,"status":"missing_no_tests"},{"unit":2,"score":0.0,"max":8.0,"status":"missing_no_tests"},{"unit":3,"score":0.0,"max":10.0,"status":"missing_no_tests"},{"unit":4,"score":0.0,"max":10.0,"status":"missing_no_tests"}],"hs":[0,0,0,0],"hw":[1,0,0,0],"hp":[1,0,"missing",0],"dp":162,"db":"Mid","ps":8,"t20":0.0,"p40":13.83,"tot":13.83},{"n":"ماهر عبدالكريم عبدالعزيز العرف","id":"1170379828","c":"1-1","g":"1","t":[{"unit":1,"score":10.0,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":8.0,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":10.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":10.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",1],"dp":193,"db":"High","ps":10,"t20":20.0,"p40":13.33,"tot":33.33},{"n":"محمد خالد عبدالله المورقي","id":"1165942416","c":"1-1","g":"1","t":[{"unit":1,"score":5.0,"max":10.0,"status":"completed"},{"unit":2,"score":4.0,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":5.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":5.0,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":141,"db":"Mid","ps":8,"t20":10.0,"p40":8.0,"tot":18.0},{"n":"مصعب حمود غلاب العتيبي","id":"1167320660","c":"1-1","g":"1","t":[{"unit":1,"score":6.0,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":4.8,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":6.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":6.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[1,0,0,0],"hp":[0,0,"missing",0],"dp":161,"db":"Mid","ps":8,"t20":12.0,"p40":10.5,"tot":22.5},{"n":"مهند عبداللطيف احمد الجاسر","id":"1165702653","c":"1-1","g":"1","t":[{"unit":1,"score":8.0,"max":10.0,"status":"completed"},{"unit":2,"score":5.6,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":7.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":6.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":197,"db":"High","ps":10,"t20":14.0,"p40":10.0,"tot":24.0},{"n":"مهند محمد علي الجوعي","id":"1168834552","c":"1-1","g":"1","t":[{"unit":1,"score":5.0,"max":10.0,"status":"completed"},{"unit":2,"score":4.0,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":5.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":5.0,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":111,"db":"Mid","ps":8,"t20":10.0,"p40":8.0,"tot":18.0},{"n":"نواف حسين بن محمد الحسين","id":"1166956118","c":"1-1","g":"1","t":[{"unit":1,"score":6.0,"max":10.0,"status":"completed"},{"unit":2,"score":3.6,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":4.5,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":3.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":99,"db":"Low","ps":6,"t20":9.0,"p40":6.0,"tot":15.0},{"n":"نواف منصور مشعان الغبيوي","id":"1170758054","c":"1-1","g":"1","t":[{"unit":1,"score":7.0,"max":10.0,"status":"completed"},{"unit":2,"score":5.2,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":6.5,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":6.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[1,1,0,0],"hp":[0,0,"missing",0],"dp":156,"db":"Mid","ps":8,"t20":13.0,"p40":13.0,"tot":26.0},{"n":"ياسر ذياب بن محمد العويمر","id":"1167035805","c":"1-1","g":"1","t":[{"unit":1,"score":0.0,"max":10.0,"status":"missing_no_tests"},{"unit":2,"score":0.0,"max":8.0,"status":"missing_no_tests"},{"unit":3,"score":0.0,"max":10.0,"status":"missing_no_tests"},{"unit":4,"score":0.0,"max":10.0,"status":"missing_no_tests"}],"hs":[0,1,0,0],"hw":[0,1,0,0],"hp":[0,0,"missing",0],"dp":181,"db":"High","ps":10,"t20":0.0,"p40":15.0,"tot":15.0},{"n":"ياسر يحيى مطر العتيبي","id":"1170611410","c":"1-1","g":"1","t":[{"unit":1,"score":4.0,"max":10.0,"status":"completed"},{"unit":2,"score":3.2,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":4.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":4.0,"max":10.0,"status":"missing_averaged"}],"hs":[0,1,0,0],"hw":[0,1,1,1],"hp":[1,0,"missing",1],"dp":149,"db":"Mid","ps":8,"t20":8.0,"p40":24.67,"tot":32.67},{"n":"أحمد عبدالاله احمد الشيخ","id":"1171032087","c":"1-2","g":"1","t":[{"unit":1,"score":6.25,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":5.0,"max":8.0,"status":"completed"},{"unit":3,"score":6.25,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":6.25,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,1],"hw":[1,0,0,1],"hp":[1,0,"missing",0],"dp":219,"db":"High","ps":10,"t20":12.5,"p40":20.83,"tot":33.33},{"n":"أسامة عبدالعزيز علي المحيميد","id":"1183295011","c":"1-2","g":"1","t":[{"unit":1,"score":5.0,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":4.0,"max":8.0,"status":"completed"},{"unit":3,"score":5.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":5.0,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,1],"hw":[0,0,0,1],"hp":[0,0,"missing",1],"dp":155,"db":"Mid","ps":8,"t20":10.0,"p40":16.33,"tot":26.33},{"n":"أسامة عبدالله محمد الربع","id":"1167619756","c":"1-2","g":"1","t":[{"unit":1,"score":6.25,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":6.0,"max":8.0,"status":"completed"},{"unit":3,"score":6.25,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":5.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":167,"db":"High","ps":10,"t20":12.5,"p40":10.0,"tot":22.5},{"n":"أصيل عبدالرحمن عثمان دوبي","id":"1168690954","c":"1-2","g":"1","t":[{"unit":1,"score":3.75,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":3.0,"max":8.0,"status":"completed"},{"unit":3,"score":3.75,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":3.75,"max":10.0,"status":"missing_averaged"}],"hs":[1,0,1,0],"hw":[0,0,1,0],"hp":[0,0,"missing",1],"dp":252,"db":"High","ps":10,"t20":7.5,"p40":20.83,"tot":28.33},{"n":"أنس محمد ناصر الفريح","id":"1170178428","c":"1-2","g":"1","t":[{"unit":1,"score":4.62,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":1.0,"max":8.0,"status":"completed"},{"unit":3,"score":4.62,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":8.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",1],"dp":154,"db":"Mid","ps":8,"t20":9.25,"p40":11.33,"tot":20.58},{"n":"ابراهيم عبدالرحمن بن ابراهيم البرادي","id":"1168855920","c":"1-2","g":"1","t":[{"unit":1,"score":2.5,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":2.0,"max":8.0,"status":"completed"},{"unit":3,"score":2.5,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":2.5,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":135,"db":"Mid","ps":8,"t20":5.0,"p40":8.0,"tot":13.0},{"n":"ابراهيم عبدالكريم ابراهيم العمار","id":"1171195926","c":"1-2","g":"1","t":[{"unit":1,"score":3.75,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":3.0,"max":8.0,"status":"completed"},{"unit":3,"score":3.75,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":3.75,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":168,"db":"High","ps":10,"t20":7.5,"p40":10.0,"tot":17.5},{"n":"البراء عبدالعزيز بن سليمان الطيار","id":"1169218391","c":"1-2","g":"1","t":[{"unit":1,"score":3.75,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":3.0,"max":8.0,"status":"completed"},{"unit":3,"score":3.75,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":3.75,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,1,1],"hw":[1,1,1,1],"hp":[0,1,"missing",1],"dp":166,"db":"High","ps":10,"t20":7.5,"p40":31.67,"tot":39.17},{"n":"تميم خليل ابراهيم شراحيلي","id":"1171129529","c":"1-2","g":"1","t":[{"unit":1,"score":0.0,"max":10.0,"status":"missing_no_tests"},{"unit":2,"score":0.0,"max":8.0,"status":"missing_no_tests"},{"unit":3,"score":0.0,"max":10.0,"status":"missing_no_tests"},{"unit":4,"score":0.0,"max":10.0,"status":"missing_no_tests"}],"hs":[1,0,1,0],"hw":[1,0,1,0],"hp":[1,0,"missing",0],"dp":151,"db":"Mid","ps":8,"t20":0.0,"p40":21.33,"tot":21.33},{"n":"جاسر محمد مسعد المطيري","id":"1171309022","c":"1-2","g":"1","t":[{"unit":1,"score":8.75,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":6.0,"max":8.0,"status":"completed"},{"unit":3,"score":8.75,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":10.0,"max":10.0,"status":"completed"}],"hs":[1,0,0,0],"hw":[1,0,0,0],"hp":[1,0,"missing",0],"dp":194,"db":"High","ps":10,"t20":17.5,"p40":18.33,"tot":35.83},{"n":"خالد عبدالرزاق محمد الدويش","id":"1168111761","c":"1-2","g":"1","t":[{"unit":1,"score":2.5,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":2.0,"max":8.0,"status":"completed"},{"unit":3,"score":2.5,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":2.5,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":217,"db":"High","ps":10,"t20":5.0,"p40":10.0,"tot":15.0},{"n":"خالد وليد عمر عبدالله","id":"1171539560","c":"1-2","g":"1","t":[{"unit":1,"score":3.38,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":3.0,"max":8.0,"status":"completed"},{"unit":3,"score":3.38,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":3.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,1],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":186,"db":"High","ps":10,"t20":6.75,"p40":12.5,"tot":19.25},{"n":"خطاب عامر عبدالله السلامه","id":"1168329157","c":"1-2","g":"1","t":[{"unit":1,"score":2.5,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":2.0,"max":8.0,"status":"completed"},{"unit":3,"score":2.5,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":2.5,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":197,"db":"High","ps":10,"t20":5.0,"p40":10.0,"tot":15.0},{"n":"خيال عبدالله عبدالكريم الحميدان","id":"1168561759","c":"1-2","g":"1","t":[{"unit":1,"score":6.88,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":3.0,"max":8.0,"status":"completed"},{"unit":3,"score":6.88,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":10.0,"max":10.0,"status":"completed"}],"hs":[1,0,0,0],"hw":[1,0,0,0],"hp":[0,0,"missing",0],"dp":201,"db":"High","ps":10,"t20":13.75,"p40":15.0,"tot":28.75},{"n":"ريان محمد بن صالح الخريدلي","id":"1167707692","c":"1-2","g":"1","t":[{"unit":1,"score":9.0,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":7.2,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":9.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":9.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":161,"db":"Mid","ps":8,"t20":18.0,"p40":8.0,"tot":26.0},{"n":"سليمان محمد سليمان الحميد","id":"1167245271","c":"1-2","g":"1","t":[{"unit":1,"score":8.75,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":6.0,"max":8.0,"status":"completed"},{"unit":3,"score":8.75,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":10.0,"max":10.0,"status":"completed"}],"hs":[0,1,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":187,"db":"High","ps":10,"t20":17.5,"p40":12.5,"tot":30.0},{"n":"صالح موسى صالح المجاهد","id":"1171375429","c":"1-2","g":"1","t":[{"unit":1,"score":3.25,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":2.0,"max":8.0,"status":"completed"},{"unit":3,"score":3.25,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":4.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":164,"db":"Mid","ps":8,"t20":6.5,"p40":8.0,"tot":14.5},{"n":"عبد الله بدر ناصر الحبيش","id":"1171321803","c":"1-2","g":"1","t":[{"unit":1,"score":5.0,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":4.0,"max":8.0,"status":"completed"},{"unit":3,"score":5.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":5.0,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",1],"dp":165,"db":"High","ps":10,"t20":10.0,"p40":13.33,"tot":23.33},{"n":"عبدالسلام محمد صالح الرثيع","id":"1167982121","c":"1-2","g":"1","t":[{"unit":1,"score":0.0,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":0.0,"max":8.0,"status":"zero_score"},{"unit":3,"score":0.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":0.0,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":168,"db":"High","ps":10,"t20":0.0,"p40":10.0,"tot":10.0},{"n":"عبدالعزيز ايمن سليمان السيف","id":"1169043393","c":"1-2","g":"1","t":[{"unit":1,"score":7.0,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":5.6,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":7.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":7.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,1],"hw":[0,0,0,1],"hp":[0,0,"missing",1],"dp":175,"db":"High","ps":10,"t20":14.0,"p40":18.33,"tot":32.33},{"n":"عبدالعزيز زياد بن محمد الخويطر","id":"1171352360","c":"1-2","g":"1","t":[{"unit":1,"score":7.25,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":6.0,"max":8.0,"status":"completed"},{"unit":3,"score":7.25,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":7.0,"max":10.0,"status":"completed"}],"hs":[1,1,0,0],"hw":[1,0,0,0],"hp":[0,1,"missing",0],"dp":200,"db":"High","ps":10,"t20":14.5,"p40":20.83,"tot":35.33},{"n":"عبدالله عادل مساعد السناني","id":"1167678398","c":"1-2","g":"1","t":[{"unit":1,"score":9.0,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":7.2,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":9.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":9.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":137,"db":"Mid","ps":8,"t20":18.0,"p40":8.0,"tot":26.0},{"n":"عبدالله وليد سليمان المسند","id":"1168415758","c":"1-2","g":"1","t":[{"unit":1,"score":4.0,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":3.2,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":4.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":4.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":170,"db":"High","ps":10,"t20":8.0,"p40":10.0,"tot":18.0},{"n":"عبدالملك احمد عبدالعزيز الشمالي","id":"1170554776","c":"1-2","g":"1","t":[{"unit":1,"score":3.75,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":2.0,"max":8.0,"status":"completed"},{"unit":3,"score":3.75,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":5.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":183,"db":"High","ps":10,"t20":7.5,"p40":10.0,"tot":17.5},{"n":"عبدالملك محمد بن عبدالرحمن الربيع","id":"1167964004","c":"1-2","g":"1","t":[{"unit":1,"score":0.0,"max":10.0,"status":"missing_no_tests"},{"unit":2,"score":0.0,"max":8.0,"status":"missing_no_tests"},{"unit":3,"score":0.0,"max":10.0,"status":"missing_no_tests"},{"unit":4,"score":0.0,"max":10.0,"status":"missing_no_tests"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":181,"db":"High","ps":10,"t20":0.0,"p40":10.0,"tot":10.0},{"n":"عزام معاذ علي الحوشاني","id":"1167770757","c":"1-2","g":"1","t":[{"unit":1,"score":5.0,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":4.0,"max":8.0,"status":"completed"},{"unit":3,"score":5.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":5.0,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":71,"db":"Low","ps":6,"t20":10.0,"p40":6.0,"tot":16.0},{"n":"عمر عبدالعزيز بن عبدالكريم الجويبر","id":"1168502654","c":"1-2","g":"1","t":[{"unit":1,"score":8.75,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":6.0,"max":8.0,"status":"completed"},{"unit":3,"score":8.75,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":10.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[0,0,0,1],"hp":[0,0,"missing",0],"dp":283,"db":"High","ps":10,"t20":17.5,"p40":12.5,"tot":30.0},{"n":"فارس سليمان ابراهيم الدوهان","id":"1168344255","c":"1-2","g":"1","t":[{"unit":1,"score":8.75,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":6.0,"max":8.0,"status":"completed"},{"unit":3,"score":8.75,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":10.0,"max":10.0,"status":"completed"}],"hs":[1,0,0,0],"hw":[1,0,0,0],"hp":[0,0,"missing",0],"dp":200,"db":"High","ps":10,"t20":17.5,"p40":15.0,"tot":32.5},{"n":"فهد حمد فهد الفهد","id":"1171635582","c":"1-2","g":"1","t":[{"unit":1,"score":6.62,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":5.0,"max":8.0,"status":"completed"},{"unit":3,"score":6.62,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":7.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":183,"db":"High","ps":10,"t20":13.25,"p40":10.0,"tot":23.25},{"n":"مؤيد عبدالرحمن عبدالعزيز العمار","id":"1168038386","c":"1-2","g":"1","t":[{"unit":1,"score":8.25,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":6.0,"max":8.0,"status":"completed"},{"unit":3,"score":8.25,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":9.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":194,"db":"High","ps":10,"t20":16.5,"p40":10.0,"tot":26.5},{"n":"محمد أيمن محمد الحديثي","id":"1171605882","c":"1-2","g":"1","t":[{"unit":1,"score":8.38,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":7.0,"max":8.0,"status":"completed"},{"unit":3,"score":8.38,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":8.0,"max":10.0,"status":"completed"}],"hs":[1,0,0,0],"hw":[1,0,0,0],"hp":[0,0,"missing",0],"dp":176,"db":"High","ps":10,"t20":16.75,"p40":15.0,"tot":31.75},{"n":"محمد ابراهيم محمد الشعيبي","id":"1167669298","c":"1-2","g":"1","t":[{"unit":1,"score":7.5,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":4.0,"max":8.0,"status":"completed"},{"unit":3,"score":7.5,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":10.0,"max":10.0,"status":"completed"}],"hs":[1,1,0,1],"hw":[1,0,0,0],"hp":[1,0,"missing",0],"dp":206,"db":"High","ps":10,"t20":15.0,"p40":23.33,"tot":38.33},{"n":"محمد بدر صالح السنيدي","id":"1171287558","c":"1-2","g":"1","t":[{"unit":1,"score":6.38,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":3.0,"max":8.0,"status":"completed"},{"unit":3,"score":6.38,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":9.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":183,"db":"High","ps":10,"t20":12.75,"p40":10.0,"tot":22.75},{"n":"محمد بدر محمد البهيجان","id":"1171013566","c":"1-2","g":"1","t":[{"unit":1,"score":9.5,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":8.0,"max":8.0,"status":"completed"},{"unit":3,"score":9.5,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":9.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":159,"db":"Mid","ps":8,"t20":19.0,"p40":8.0,"tot":27.0},{"n":"محمد سامى محمد الموسى","id":"1171120270","c":"1-2","g":"1","t":[{"unit":1,"score":3.75,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":2.0,"max":8.0,"status":"completed"},{"unit":3,"score":3.75,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":5.0,"max":10.0,"status":"completed"}],"hs":[1,1,0,1],"hw":[1,1,0,1],"hp":[1,1,"missing",1],"dp":194,"db":"High","ps":10,"t20":7.5,"p40":35.0,"tot":42.5},{"n":"مشاري بن مازن بن صالح الخليفة","id":"1171457094","c":"1-2","g":"1","t":[{"unit":1,"score":6.25,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":5.0,"max":8.0,"status":"completed"},{"unit":3,"score":6.25,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":6.25,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":217,"db":"High","ps":10,"t20":12.5,"p40":10.0,"tot":22.5},{"n":"مشاري يوسف علي الرزقان","id":"1168522918","c":"1-2","g":"1","t":[{"unit":1,"score":6.12,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":5.0,"max":8.0,"status":"completed"},{"unit":3,"score":6.12,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":6.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":213,"db":"High","ps":10,"t20":12.25,"p40":10.0,"tot":22.25},{"n":"مهند يوسف عبدالله الحواس","id":"1168013249","c":"1-2","g":"1","t":[{"unit":1,"score":0.0,"max":10.0,"status":"missing_no_tests"},{"unit":2,"score":0.0,"max":8.0,"status":"missing_no_tests"},{"unit":3,"score":0.0,"max":10.0,"status":"missing_no_tests"},{"unit":4,"score":0.0,"max":10.0,"status":"missing_no_tests"}],"hs":[1,0,0,0],"hw":[1,1,0,0],"hp":[1,0,"missing",0],"dp":183,"db":"High","ps":10,"t20":0.0,"p40":20.83,"tot":20.83},{"n":"يوسف عبدالعزيز عثمان الحقيل","id":"1171355256","c":"1-2","g":"1","t":[{"unit":1,"score":0.0,"max":10.0,"status":"missing_no_tests"},{"unit":2,"score":0.0,"max":8.0,"status":"missing_no_tests"},{"unit":3,"score":0.0,"max":10.0,"status":"missing_no_tests"},{"unit":4,"score":0.0,"max":10.0,"status":"missing_no_tests"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":108,"db":"Mid","ps":8,"t20":0.0,"p40":8.0,"tot":8.0},{"n":"أسامه زياد محمد البريثن","id":"1172353565","c":"1-3","g":"1","t":[{"unit":1,"score":5.0,"max":10.0,"status":"completed"},{"unit":2,"score":3.6,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":4.5,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":4.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[0,0,0,1],"hp":[0,0,"missing",1],"dp":105,"db":"Mid","ps":8,"t20":9.0,"p40":13.83,"tot":22.83},{"n":"أصيل نمر مرزوق المطيري","id":"1169405444","c":"1-3","g":"1","t":[{"unit":1,"score":3.0,"max":10.0,"status":"completed"},{"unit":2,"score":5.2,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":6.5,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":10.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":109,"db":"Mid","ps":8,"t20":13.0,"p40":8.0,"tot":21.0},{"n":"أويس محمد علي العيوني","id":"1171356023","c":"1-3","g":"1","t":[{"unit":1,"score":5.0,"max":10.0,"status":"completed"},{"unit":2,"score":6.0,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":7.5,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":10.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":30,"db":"Low","ps":6,"t20":15.0,"p40":6.0,"tot":21.0},{"n":"البراء بدر عبدالله الصقر","id":"1172189357","c":"1-3","g":"1","t":[{"unit":1,"score":10.0,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":8.0,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":10.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":10.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":67,"db":"Low","ps":6,"t20":20.0,"p40":6.0,"tot":26.0},{"n":"البراء صالح سعد القحطاني","id":"1169025622","c":"1-3","g":"1","t":[{"unit":1,"score":8.0,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":6.4,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":8.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":8.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":101,"db":"Mid","ps":8,"t20":16.0,"p40":8.0,"tot":24.0},{"n":"بتال حسن علي الفيفي","id":"1168722229","c":"1-3","g":"1","t":[{"unit":1,"score":6.0,"max":10.0,"status":"completed"},{"unit":2,"score":4.8,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":6.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":6.0,"max":10.0,"status":"missing_averaged"}],"hs":[1,1,1,1],"hw":[1,1,1,1],"hp":[1,1,"missing",1],"dp":171,"db":"High","ps":10,"t20":12.0,"p40":40.0,"tot":52.0},{"n":"بدر بن محمد بن علي السعوي","id":"1168330247","c":"1-3","g":"1","t":[{"unit":1,"score":0.0,"max":10.0,"status":"missing_no_tests"},{"unit":2,"score":0.0,"max":8.0,"status":"missing_no_tests"},{"unit":3,"score":0.0,"max":10.0,"status":"missing_no_tests"},{"unit":4,"score":0.0,"max":10.0,"status":"missing_no_tests"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":60,"db":"Low","ps":6,"t20":0.0,"p40":6.0,"tot":6.0},{"n":"ثابت عبداللطيف بن يوسف الملاحي","id":"1172011650","c":"1-3","g":"1","t":[{"unit":1,"score":0.0,"max":10.0,"status":"missing_no_tests"},{"unit":2,"score":0.0,"max":8.0,"status":"missing_no_tests"},{"unit":3,"score":0.0,"max":10.0,"status":"missing_no_tests"},{"unit":4,"score":0.0,"max":10.0,"status":"missing_no_tests"}],"hs":[1,1,0,0],"hw":[1,1,0,0],"hp":[1,0,"missing",0],"dp":172,"db":"High","ps":10,"t20":0.0,"p40":23.33,"tot":23.33},{"n":"حاتم عبدالمحسن عبدالله المطلق","id":"1168710232","c":"1-3","g":"1","t":[{"unit":1,"score":10.0,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":8.0,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":10.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":10.0,"max":10.0,"status":"completed"}],"hs":[1,1,0,1],"hw":[1,1,0,1],"hp":[1,0,"missing",1],"dp":279,"db":"High","ps":10,"t20":20.0,"p40":31.67,"tot":51.67},{"n":"حسام اسامه عبدالعزيز الفداء","id":"1168989349","c":"1-3","g":"1","t":[{"unit":1,"score":0.0,"max":10.0,"status":"missing_no_tests"},{"unit":2,"score":0.0,"max":8.0,"status":"missing_no_tests"},{"unit":3,"score":0.0,"max":10.0,"status":"missing_no_tests"},{"unit":4,"score":0.0,"max":10.0,"status":"missing_no_tests"}],"hs":[0,1,0,0],"hw":[0,1,0,0],"hp":[0,0,"missing",0],"dp":151,"db":"Mid","ps":8,"t20":0.0,"p40":13.0,"tot":13.0},{"n":"ريان مجاهد عبدالعزيز الفداء","id":"1167988441","c":"1-3","g":"1","t":[{"unit":1,"score":0.0,"max":10.0,"status":"missing_no_tests"},{"unit":2,"score":0.0,"max":8.0,"status":"missing_no_tests"},{"unit":3,"score":0.0,"max":10.0,"status":"missing_no_tests"},{"unit":4,"score":0.0,"max":10.0,"status":"missing_no_tests"}],"hs":[1,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":95,"db":"Low","ps":6,"t20":0.0,"p40":8.5,"tot":8.5},{"n":"زياد خالد علي الزرير","id":"1173732239","c":"1-3","g":"1","t":[{"unit":1,"score":7.0,"max":10.0,"status":"completed"},{"unit":2,"score":6.4,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":8.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":9.0,"max":10.0,"status":"completed"}],"hs":[1,1,1,0],"hw":[1,1,1,0],"hp":[1,1,"missing",1],"dp":226,"db":"High","ps":10,"t20":16.0,"p40":35.0,"tot":51.0},{"n":"زياد ماجد مفلح الرشيدي","id":"1169174495","c":"1-3","g":"1","t":[{"unit":1,"score":4.0,"max":10.0,"status":"completed"},{"unit":2,"score":4.8,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":6.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":8.0,"max":10.0,"status":"completed"}],"hs":[0,1,0,0],"hw":[1,0,0,0],"hp":[1,0,"missing",0],"dp":102,"db":"Mid","ps":8,"t20":12.0,"p40":16.33,"tot":28.33},{"n":"زياد محمد بديوي البديوي","id":"1170997892","c":"1-3","g":"1","t":[{"unit":1,"score":3.0,"max":10.0,"status":"completed"},{"unit":2,"score":2.0,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":2.5,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":2.0,"max":10.0,"status":"completed"}],"hs":[0,1,1,0],"hw":[0,1,1,0],"hp":[0,1,"missing",0],"dp":82,"db":"Low","ps":6,"t20":5.0,"p40":19.33,"tot":24.33},{"n":"سليمان فهد سليمان المحيميد","id":"1174471878","c":"1-3","g":"1","t":[{"unit":1,"score":4.0,"max":10.0,"status":"completed"},{"unit":2,"score":4.0,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":5.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":6.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[1,0,0,0],"hp":[0,0,"missing",0],"dp":256,"db":"High","ps":10,"t20":10.0,"p40":12.5,"tot":22.5},{"n":"سيف عبدالله فرحان الجبلي","id":"1168944617","c":"1-3","g":"1","t":[{"unit":1,"score":6.0,"max":10.0,"status":"completed"},{"unit":2,"score":6.4,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":8.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":10.0,"max":10.0,"status":"completed"}],"hs":[1,0,0,0],"hw":[1,0,1,0],"hp":[0,0,"missing",0],"dp":129,"db":"Mid","ps":8,"t20":16.0,"p40":15.5,"tot":31.5},{"n":"عادل نايف بن صبر العنزي","id":"1168145082","c":"1-3","g":"1","t":[{"unit":1,"score":0.0,"max":10.0,"status":"missing_no_tests"},{"unit":2,"score":0.0,"max":8.0,"status":"missing_no_tests"},{"unit":3,"score":0.0,"max":10.0,"status":"missing_no_tests"},{"unit":4,"score":0.0,"max":10.0,"status":"missing_no_tests"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":57,"db":"Low","ps":6,"t20":0.0,"p40":6.0,"tot":6.0},{"n":"عبدالرحمن وليد سعد العودان","id":"1169335468","c":"1-3","g":"1","t":[{"unit":1,"score":6.0,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":4.8,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":6.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":6.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":105,"db":"Mid","ps":8,"t20":12.0,"p40":8.0,"tot":20.0},{"n":"عبدالرحمن يوسف بن صالح البازعي","id":"1169698378","c":"1-3","g":"1","t":[{"unit":1,"score":0.0,"max":10.0,"status":"missing_no_tests"},{"unit":2,"score":0.0,"max":8.0,"status":"missing_no_tests"},{"unit":3,"score":0.0,"max":10.0,"status":"missing_no_tests"},{"unit":4,"score":0.0,"max":10.0,"status":"missing_no_tests"}],"hs":[1,0,1,0],"hw":[0,0,0,0],"hp":[0,1,"missing",1],"dp":142,"db":"Mid","ps":8,"t20":0.0,"p40":19.67,"tot":19.67},{"n":"عبدالعزيز ماجد خلف المنزل","id":"1177261938","c":"1-3","g":"1","t":[{"unit":1,"score":6.0,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":4.8,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":6.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":6.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":136,"db":"Mid","ps":8,"t20":12.0,"p40":8.0,"tot":20.0},{"n":"عبدالعزيز معاذ عبدالله الزيد","id":"1168766309","c":"1-3","g":"1","t":[{"unit":1,"score":0.0,"max":10.0,"status":"missing_no_tests"},{"unit":2,"score":0.0,"max":8.0,"status":"missing_no_tests"},{"unit":3,"score":0.0,"max":10.0,"status":"missing_no_tests"},{"unit":4,"score":0.0,"max":10.0,"status":"missing_no_tests"}],"hs":[1,0,1,0],"hw":[1,0,1,0],"hp":[1,1,"missing",0],"dp":96,"db":"Low","ps":6,"t20":0.0,"p40":22.67,"tot":22.67},{"n":"عبدالله رايد رشيد العتيبي","id":"1171982570","c":"1-3","g":"1","t":[{"unit":1,"score":5.0,"max":10.0,"status":"completed"},{"unit":2,"score":4.0,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":5.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":5.0,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":203,"db":"High","ps":10,"t20":10.0,"p40":10.0,"tot":20.0},{"n":"عبدالله عبدالرحمن علي المهوس","id":"1169231360","c":"1-3","g":"1","t":[{"unit":1,"score":2.0,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":1.6,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":2.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":2.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":73,"db":"Low","ps":6,"t20":4.0,"p40":6.0,"tot":10.0},{"n":"عبدالله محمد بن سيف السيف","id":"1169702261","c":"1-3","g":"1","t":[{"unit":1,"score":0.0,"max":10.0,"status":"missing_no_tests"},{"unit":2,"score":0.0,"max":8.0,"status":"missing_no_tests"},{"unit":3,"score":0.0,"max":10.0,"status":"missing_no_tests"},{"unit":4,"score":0.0,"max":10.0,"status":"missing_no_tests"}],"hs":[1,1,1,0],"hw":[0,1,1,0],"hp":[1,0,"missing",1],"dp":195,"db":"High","ps":10,"t20":0.0,"p40":29.17,"tot":29.17},{"n":"عبدالله محمد صالح الضويحي","id":"1168707659","c":"1-3","g":"1","t":[{"unit":1,"score":6.0,"max":10.0,"status":"completed"},{"unit":2,"score":4.8,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":6.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":6.0,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":206,"db":"High","ps":10,"t20":12.0,"p40":10.0,"tot":22.0},{"n":"عبدالله مروان بن شداد المطيري","id":"1169173877","c":"1-3","g":"1","t":[{"unit":1,"score":6.0,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":4.8,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":6.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":6.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":112,"db":"Mid","ps":8,"t20":12.0,"p40":8.0,"tot":20.0},{"n":"عبدالله منصور عبدالله البراك","id":"1169281290","c":"1-3","g":"1","t":[{"unit":1,"score":2.0,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":1.6,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":2.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":2.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":136,"db":"Mid","ps":8,"t20":4.0,"p40":8.0,"tot":12.0},{"n":"عبدالمحسن هادي بن محمد ال رشيد","id":"1184226981","c":"1-3","g":"1","t":[{"unit":1,"score":10.0,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":8.0,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":10.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":10.0,"max":10.0,"status":"completed"}],"hs":[1,1,0,1],"hw":[1,1,0,1],"hp":[1,1,"missing",1],"dp":156,"db":"Mid","ps":8,"t20":20.0,"p40":33.0,"tot":53.0},{"n":"عزام ماجد بن حمود الحربى","id":"1172152470","c":"1-3","g":"1","t":[{"unit":1,"score":3.0,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":2.4,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":3.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":3.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":182,"db":"High","ps":10,"t20":6.0,"p40":10.0,"tot":16.0},{"n":"علي بن عبدالهادي بن مسفر اليامي","id":"1173526672","c":"1-3","g":"1","t":[{"unit":1,"score":3.0,"max":10.0,"status":"completed"},{"unit":2,"score":2.4,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":3.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":3.0,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[1,0,"missing",0],"dp":111,"db":"Mid","ps":8,"t20":6.0,"p40":11.33,"tot":17.33},{"n":"علي طيار علي الطيار","id":"1171832635","c":"1-3","g":"1","t":[{"unit":1,"score":4.5,"max":10.0,"status":"completed"},{"unit":2,"score":5.0,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":6.25,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":8.0,"max":10.0,"status":"completed"}],"hs":[1,0,0,1],"hw":[1,0,1,1],"hp":[1,0,"missing",1],"dp":194,"db":"High","ps":10,"t20":12.5,"p40":29.17,"tot":41.67},{"n":"مازن أسامه بن عبدالرحمن الموسى","id":"1169202452","c":"1-3","g":"1","t":[{"unit":1,"score":5.0,"max":10.0,"status":"completed"},{"unit":2,"score":4.4,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":5.5,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":6.0,"max":10.0,"status":"completed"}],"hs":[0,0,1,0],"hw":[0,0,1,0],"hp":[0,1,"missing",0],"dp":243,"db":"High","ps":10,"t20":11.0,"p40":18.33,"tot":29.33},{"n":"محمد سامي سبيل العنزي","id":"1168969846","c":"1-3","g":"1","t":[{"unit":1,"score":10.0,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":8.0,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":10.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":10.0,"max":10.0,"status":"completed"}],"hs":[0,0,1,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":164,"db":"Mid","ps":8,"t20":20.0,"p40":10.5,"tot":30.5},{"n":"محمد عبدالله بن عبدالعزيز الخضيري","id":"1168979258","c":"1-3","g":"1","t":[{"unit":1,"score":6.0,"max":10.0,"status":"completed"},{"unit":2,"score":4.8,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":6.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":6.0,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":131,"db":"Mid","ps":8,"t20":12.0,"p40":8.0,"tot":20.0},{"n":"محمد وليد محمد الخليفي","id":"1172020685","c":"1-3","g":"1","t":[{"unit":1,"score":7.0,"max":10.0,"status":"completed"},{"unit":2,"score":4.8,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":6.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":5.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":253,"db":"High","ps":10,"t20":12.0,"p40":10.0,"tot":22.0},{"n":"نايف حمود بن مناور الشمري","id":"1172689158","c":"1-3","g":"1","t":[{"unit":1,"score":5.0,"max":10.0,"status":"completed"},{"unit":2,"score":4.0,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":5.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":5.0,"max":10.0,"status":"missing_averaged"}],"hs":[0,1,1,1],"hw":[0,1,1,1],"hp":[0,1,"missing",1],"dp":166,"db":"High","ps":10,"t20":10.0,"p40":31.67,"tot":41.67},{"n":"نواف عبدالرحمن صقير العريني","id":"1166765964","c":"1-3","g":"1","t":[{"unit":1,"score":0.0,"max":10.0,"status":"missing_no_tests"},{"unit":2,"score":0.0,"max":8.0,"status":"missing_no_tests"},{"unit":3,"score":0.0,"max":10.0,"status":"missing_no_tests"},{"unit":4,"score":0.0,"max":10.0,"status":"missing_no_tests"}],"hs":[1,1,1,0],"hw":[1,1,1,0],"hp":[1,1,"missing",0],"dp":103,"db":"Mid","ps":8,"t20":0.0,"p40":29.67,"tot":29.67},{"n":"يوسف بن علي بن عبدالله الصحن","id":"1172103861","c":"1-3","g":"1","t":[{"unit":1,"score":4.0,"max":10.0,"status":"completed"},{"unit":2,"score":3.2,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":4.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":4.0,"max":10.0,"status":"missing_averaged"}],"hs":[1,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":274,"db":"High","ps":10,"t20":8.0,"p40":12.5,"tot":20.5},{"n":"يوسف عبدالله بن يوسف المسعود","id":"1169337829","c":"1-3","g":"1","t":[{"unit":1,"score":6.0,"max":10.0,"status":"completed"},{"unit":2,"score":4.4,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":5.5,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":5.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":190,"db":"High","ps":10,"t20":11.0,"p40":10.0,"tot":21.0},{"n":"أسامة وليد منصور العتيبي","id":"1169226691","c":"1-4","g":"1","t":[{"unit":1,"score":4.0,"max":10.0,"status":"completed"},{"unit":2,"score":6.0,"max":8.0,"status":"completed"},{"unit":3,"score":6.83,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":9.0,"max":10.0,"status":"completed"}],"hs":[1,1,1,0],"hw":[1,1,1,0],"hp":[1,1,"missing",1],"dp":70,"db":"Low","ps":6,"t20":13.67,"p40":31.0,"tot":44.67},{"n":"أنس يحي عبدالكريم اليحي","id":"1178714844","c":"1-4","g":"1","t":[{"unit":1,"score":6.0,"max":10.0,"status":"completed"},{"unit":2,"score":4.0,"max":8.0,"status":"completed"},{"unit":3,"score":7.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":10.0,"max":10.0,"status":"completed"}],"hs":[1,0,0,0],"hw":[1,1,1,0],"hp":[1,1,"missing",0],"dp":103,"db":"Mid","ps":8,"t20":14.0,"p40":24.67,"tot":38.67},{"n":"الوليد آسامه سليمان القاسم","id":"1169490750","c":"1-4","g":"1","t":[{"unit":1,"score":9.0,"max":10.0,"status":"completed"},{"unit":2,"score":8.0,"max":8.0,"status":"completed"},{"unit":3,"score":9.67,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":10.0,"max":10.0,"status":"completed"}],"hs":[1,1,0,1],"hw":[1,1,0,1],"hp":[0,0,"missing",1],"dp":"missing","db":"missing","ps":0,"t20":19.33,"p40":18.33,"tot":37.66},{"n":"انس خالد محمد الحبيب","id":"1184296018","c":"1-4","g":"1","t":[{"unit":1,"score":4.0,"max":10.0,"status":"completed"},{"unit":2,"score":2.0,"max":8.0,"status":"completed"},{"unit":3,"score":3.25,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":3.25,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,1],"hw":[0,0,0,1],"hp":[0,0,"missing",1],"dp":155,"db":"Mid","ps":8,"t20":6.5,"p40":16.33,"tot":22.83},{"n":"ايوب محمد سعود العمار","id":"1178142939","c":"1-4","g":"1","t":[{"unit":1,"score":4.5,"max":10.0,"status":"completed"},{"unit":2,"score":1.0,"max":8.0,"status":"completed"},{"unit":3,"score":4.92,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":9.0,"max":10.0,"status":"completed"}],"hs":[1,0,0,0],"hw":[1,1,0,1],"hp":[1,0,"missing",0],"dp":160,"db":"Mid","ps":8,"t20":9.83,"p40":21.33,"tot":31.16},{"n":"باسل حجاج محمد الحربي","id":"1180196162","c":"1-4","g":"1","t":[{"unit":1,"score":7.0,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":8.0,"max":8.0,"status":"completed"},{"unit":3,"score":7.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":4.0,"max":10.0,"status":"completed"}],"hs":[0,1,0,0],"hw":[1,1,0,1],"hp":[0,0,"missing",1],"dp":131,"db":"Mid","ps":8,"t20":14.0,"p40":21.33,"tot":35.33},{"n":"باسل ماجد عبدالله الصقر","id":"1195420979","c":"1-4","g":"1","t":[{"unit":1,"score":4.0,"max":10.0,"status":"completed"},{"unit":2,"score":2.0,"max":8.0,"status":"completed"},{"unit":3,"score":3.25,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":3.25,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[1,0,0,0],"hp":[0,0,"missing",0],"dp":162,"db":"Mid","ps":8,"t20":6.5,"p40":10.5,"tot":17.0},{"n":"بدر عبدالله ابراهيم الفدا","id":"1172379990","c":"1-4","g":"1","t":[{"unit":1,"score":3.0,"max":10.0,"status":"completed"},{"unit":2,"score":4.0,"max":8.0,"status":"completed"},{"unit":3,"score":6.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":10.0,"max":10.0,"status":"completed"}],"hs":[1,1,0,0],"hw":[1,1,0,0],"hp":[1,0,"missing",1],"dp":206,"db":"High","ps":10,"t20":12.0,"p40":26.67,"tot":38.67},{"n":"جهاد ثامر عبدالله العلوان","id":"1169729082","c":"1-4","g":"1","t":[{"unit":1,"score":6.5,"max":10.0,"status":"completed"},{"unit":2,"score":5.8,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":7.25,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":8.0,"max":10.0,"status":"completed"}],"hs":[1,1,0,1],"hw":[1,0,0,1],"hp":[1,0,"missing",1],"dp":151,"db":"Mid","ps":8,"t20":14.5,"p40":27.17,"tot":41.67},{"n":"حمزة عبدالعزيز عبدالله الفراج","id":"1169347950","c":"1-4","g":"1","t":[{"unit":1,"score":4.0,"max":10.0,"status":"completed"},{"unit":2,"score":2.0,"max":8.0,"status":"completed"},{"unit":3,"score":4.17,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":6.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":141,"db":"Mid","ps":8,"t20":8.33,"p40":8.0,"tot":16.33},{"n":"خالد عبدالاله ابراهيم الشماسي","id":"1170097545","c":"1-4","g":"1","t":[{"unit":1,"score":5.0,"max":10.0,"status":"completed"},{"unit":2,"score":3.0,"max":8.0,"status":"completed"},{"unit":3,"score":4.38,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":4.38,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,1],"hp":[0,0,"missing",1],"dp":176,"db":"High","ps":10,"t20":8.75,"p40":15.83,"tot":24.58},{"n":"خالد عبدالرحمن بن محمد الحبيب","id":"1171693169","c":"1-4","g":"1","t":[{"unit":1,"score":7.0,"max":10.0,"status":"completed"},{"unit":2,"score":3.0,"max":8.0,"status":"completed"},{"unit":3,"score":5.38,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":5.38,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":54,"db":"Low","ps":6,"t20":10.75,"p40":6.0,"tot":16.75},{"n":"سلمان سطام سلمان بن عويدان","id":"1171121252","c":"1-4","g":"1","t":[{"unit":1,"score":7.0,"max":10.0,"status":"completed"},{"unit":2,"score":5.6,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":7.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":7.0,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",1],"dp":162,"db":"Mid","ps":8,"t20":14.0,"p40":11.33,"tot":25.33},{"n":"سليمان بندر سليمان الحمد","id":"1169385406","c":"1-4","g":"1","t":[{"unit":1,"score":7.0,"max":10.0,"status":"completed"},{"unit":2,"score":6.0,"max":8.0,"status":"completed"},{"unit":3,"score":7.17,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":7.0,"max":10.0,"status":"completed"}],"hs":[0,0,1,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":212,"db":"High","ps":10,"t20":14.33,"p40":12.5,"tot":26.83},{"n":"سليمان معاذ سليمان الحمزه","id":"1177136262","c":"1-4","g":"1","t":[{"unit":1,"score":4.0,"max":10.0,"status":"completed"},{"unit":2,"score":0.0,"max":8.0,"status":"zero_score"},{"unit":3,"score":2.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":2.0,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":131,"db":"Mid","ps":8,"t20":4.0,"p40":8.0,"tot":12.0},{"n":"عادل هاني محمد المحمود","id":"1175167202","c":"1-4","g":"1","t":[{"unit":1,"score":7.0,"max":10.0,"status":"completed"},{"unit":2,"score":1.0,"max":8.0,"status":"completed"},{"unit":3,"score":4.42,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":5.0,"max":10.0,"status":"completed"}],"hs":[1,0,0,0],"hw":[1,0,0,0],"hp":[1,1,"missing",0],"dp":200,"db":"High","ps":10,"t20":8.83,"p40":21.67,"tot":30.5},{"n":"عبدالاله عبدالله بن فالح الفانود","id":"1167495025","c":"1-4","g":"1","t":[{"unit":1,"score":5.62,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":1.0,"max":8.0,"status":"completed"},{"unit":3,"score":5.62,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":10.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":181,"db":"High","ps":10,"t20":11.25,"p40":10.0,"tot":21.25},{"n":"عبدالرحمن عبدالله احمد الصامطي","id":"1169791546","c":"1-4","g":"1","t":[{"unit":1,"score":3.0,"max":10.0,"status":"completed"},{"unit":2,"score":2.0,"max":8.0,"status":"completed"},{"unit":3,"score":4.5,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":8.0,"max":10.0,"status":"completed"}],"hs":[0,1,0,1],"hw":[0,0,0,0],"hp":[0,0,"missing",1],"dp":263,"db":"High","ps":10,"t20":9.0,"p40":18.33,"tot":27.33},{"n":"عبدالرحمن محمد بن علي السعيد","id":"1169833405","c":"1-4","g":"1","t":[{"unit":1,"score":7.0,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":4.0,"max":8.0,"status":"completed"},{"unit":3,"score":7.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":9.0,"max":10.0,"status":"completed"}],"hs":[1,1,0,0],"hw":[1,1,0,0],"hp":[1,0,"missing",0],"dp":159,"db":"Mid","ps":8,"t20":14.0,"p40":21.33,"tot":35.33},{"n":"عبدالكريم معاذ ابراهيم الحضيف","id":"1169661863","c":"1-4","g":"1","t":[{"unit":1,"score":3.75,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":3.0,"max":8.0,"status":"completed"},{"unit":3,"score":3.75,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":3.75,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":89,"db":"Low","ps":6,"t20":7.5,"p40":6.0,"tot":13.5},{"n":"عبدالله زيد راشد العصيمي","id":"1178075626","c":"1-4","g":"1","t":[{"unit":1,"score":7.0,"max":10.0,"status":"completed"},{"unit":2,"score":3.0,"max":8.0,"status":"completed"},{"unit":3,"score":5.25,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":5.0,"max":10.0,"status":"completed"}],"hs":[1,1,0,0],"hw":[1,1,1,0],"hp":[1,0,"missing",1],"dp":288,"db":"High","ps":10,"t20":10.5,"p40":29.17,"tot":39.67},{"n":"عبدالله عبدالرحمن بن سعد العوين","id":"1179261522","c":"1-4","g":"1","t":[{"unit":1,"score":5.0,"max":10.0,"status":"completed"},{"unit":2,"score":0.0,"max":8.0,"status":"zero_score"},{"unit":3,"score":2.5,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":2.5,"max":10.0,"status":"missing_averaged"}],"hs":[1,0,0,0],"hw":[1,0,1,0],"hp":[1,1,"missing",0],"dp":119,"db":"Mid","ps":8,"t20":5.0,"p40":22.17,"tot":27.17},{"n":"عبدالله عبدالمجيد ابراهيم الصبيحي","id":"1174617967","c":"1-4","g":"1","t":[{"unit":1,"score":8.0,"max":10.0,"status":"completed"},{"unit":2,"score":4.0,"max":8.0,"status":"completed"},{"unit":3,"score":6.5,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":6.5,"max":10.0,"status":"missing_averaged"}],"hs":[1,0,0,0],"hw":[1,0,0,0],"hp":[1,0,"missing",0],"dp":126,"db":"Mid","ps":8,"t20":13.0,"p40":16.33,"tot":29.33},{"n":"عبدالله فيصل ابراهيم الرميح","id":"1175370665","c":"1-4","g":"1","t":[{"unit":1,"score":3.75,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":3.0,"max":8.0,"status":"completed"},{"unit":3,"score":3.75,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":3.75,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":84,"db":"Low","ps":6,"t20":7.5,"p40":6.0,"tot":13.5},{"n":"عبدالملك ابراهيم هليل الحربي","id":"1169403746","c":"1-4","g":"1","t":[{"unit":1,"score":5.0,"max":10.0,"status":"completed"},{"unit":2,"score":3.0,"max":8.0,"status":"completed"},{"unit":3,"score":4.38,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":4.38,"max":10.0,"status":"missing_averaged"}],"hs":[1,0,0,1],"hw":[0,0,0,1],"hp":[0,0,"missing",1],"dp":138,"db":"Mid","ps":8,"t20":8.75,"p40":18.83,"tot":27.58},{"n":"عمر عبدالله محمد المحيميد","id":"1186698542","c":"1-4","g":"1","t":[{"unit":1,"score":2.62,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":1.0,"max":8.0,"status":"completed"},{"unit":3,"score":2.62,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":4.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":77,"db":"Low","ps":6,"t20":5.25,"p40":6.0,"tot":11.25},{"n":"غالب بن بدر بن غالب العمري الحربي","id":"1176721700","c":"1-4","g":"1","t":[{"unit":1,"score":0.0,"max":10.0,"status":"missing_no_tests"},{"unit":2,"score":0.0,"max":8.0,"status":"missing_no_tests"},{"unit":3,"score":0.0,"max":10.0,"status":"missing_no_tests"},{"unit":4,"score":0.0,"max":10.0,"status":"missing_no_tests"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":146,"db":"Mid","ps":8,"t20":0.0,"p40":8.0,"tot":8.0},{"n":"فارس نواف فيصل العتيبي","id":"1176470381","c":"1-4","g":"1","t":[{"unit":1,"score":4.0,"max":10.0,"status":"completed"},{"unit":2,"score":3.0,"max":8.0,"status":"completed"},{"unit":3,"score":3.88,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":3.88,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":160,"db":"Mid","ps":8,"t20":7.75,"p40":8.0,"tot":15.75},{"n":"فراس عايد بن سليمان المطيرى","id":"1169862636","c":"1-4","g":"1","t":[{"unit":1,"score":5.88,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":3.0,"max":8.0,"status":"completed"},{"unit":3,"score":5.88,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":8.0,"max":10.0,"status":"completed"}],"hs":[1,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":116,"db":"Mid","ps":8,"t20":11.75,"p40":10.5,"tot":22.25},{"n":"محمد خالد محمد المحيميد","id":"1179189285","c":"1-4","g":"1","t":[{"unit":1,"score":5.0,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":4.0,"max":8.0,"status":"completed"},{"unit":3,"score":5.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":5.0,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":66,"db":"Low","ps":6,"t20":10.0,"p40":6.0,"tot":16.0},{"n":"محمد سعد ناصر الشهراني","id":"1168290540","c":"1-4","g":"1","t":[{"unit":1,"score":5.75,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":2.0,"max":8.0,"status":"completed"},{"unit":3,"score":5.75,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":9.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":131,"db":"Mid","ps":8,"t20":11.5,"p40":8.0,"tot":19.5},{"n":"محمد عبدالمحسن عبدالعزيز الفدا","id":"1167185741","c":"1-4","g":"1","t":[{"unit":1,"score":8.0,"max":10.0,"status":"missing_averaged"},{"unit":2,"score":6.4,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":8.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":8.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":83,"db":"Low","ps":6,"t20":16.0,"p40":6.0,"tot":22.0},{"n":"محمد منصور فهد الدوسري","id":"1169613906","c":"1-4","g":"1","t":[{"unit":1,"score":6.0,"max":10.0,"status":"completed"},{"unit":2,"score":5.0,"max":8.0,"status":"completed"},{"unit":3,"score":6.75,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":8.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":69,"db":"Low","ps":6,"t20":13.5,"p40":6.0,"tot":19.5},{"n":"معاذ مقبل احمد العصيمي","id":"1169956446","c":"1-4","g":"1","t":[{"unit":1,"score":7.0,"max":10.0,"status":"completed"},{"unit":2,"score":5.0,"max":8.0,"status":"completed"},{"unit":3,"score":7.42,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":9.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[0,0,0,1],"hp":[0,0,"missing",1],"dp":124,"db":"Mid","ps":8,"t20":14.83,"p40":13.83,"tot":28.66},{"n":"ناصر صالح ناصر الحميد","id":"1171624982","c":"1-4","g":"1","t":[{"unit":1,"score":5.0,"max":10.0,"status":"completed"},{"unit":2,"score":6.0,"max":8.0,"status":"completed"},{"unit":3,"score":7.5,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":10.0,"max":10.0,"status":"completed"}],"hs":[0,1,1,1],"hw":[0,1,1,1],"hp":[0,1,"missing",1],"dp":187,"db":"High","ps":10,"t20":15.0,"p40":31.67,"tot":46.67},{"n":"ناصر مصعب ناصر الفهد","id":"1176001905","c":"1-4","g":"1","t":[{"unit":1,"score":3.5,"max":10.0,"status":"completed"},{"unit":2,"score":2.0,"max":8.0,"status":"completed"},{"unit":3,"score":3.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":3.0,"max":10.0,"status":"missing_averaged"}],"hs":[1,0,0,0],"hw":[0,0,0,0],"hp":[1,0,"missing",0],"dp":175,"db":"High","ps":10,"t20":6.0,"p40":15.83,"tot":21.83},{"n":"يوسف عبدالله أحمد الحسون","id":"1169519418","c":"1-4","g":"1","t":[{"unit":1,"score":0.0,"max":10.0,"status":"missing_no_tests"},{"unit":2,"score":0.0,"max":8.0,"status":"missing_no_tests"},{"unit":3,"score":0.0,"max":10.0,"status":"missing_no_tests"},{"unit":4,"score":0.0,"max":10.0,"status":"missing_no_tests"}],"hs":[0,0,0,0],"hw":[0,1,0,0],"hp":[0,0,"missing",0],"dp":124,"db":"Mid","ps":8,"t20":0.0,"p40":10.5,"tot":10.5},{"n":"يوسف محمد عبدالله الحصيني","id":"1170192486","c":"1-4","g":"1","t":[{"unit":1,"score":4.0,"max":10.0,"status":"completed"},{"unit":2,"score":3.0,"max":8.0,"status":"completed"},{"unit":3,"score":5.25,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":8.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,0,"missing",0],"dp":213,"db":"High","ps":10,"t20":10.5,"p40":10.0,"tot":20.5},{"n":"أمير عبدالله محمد الرشيد","id":"1162599847","c":"2-1","g":"2","t":[{"unit":1,"score":9.0,"max":9.0,"status":"missing_averaged"},{"unit":2,"score":8.0,"max":8.0,"status":"completed"},{"unit":3,"score":10.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":10.0,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,"missing","missing",0],"dp":54,"db":"Low","ps":6,"t20":20.0,"p40":6.0,"tot":26.0},{"n":"أيوب بن خالد بن عبدالعزيز الدخيل","id":"1166420354","c":"2-1","g":"2","t":[{"unit":1,"score":10.0,"max":9.0,"status":"completed"},{"unit":2,"score":8.0,"max":8.0,"status":"completed"},{"unit":3,"score":10.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":10.0,"max":10.0,"status":"completed"}],"hs":[1,1,0,0],"hw":[1,1,0,0],"hp":[1,"missing","missing",0],"dp":87,"db":"Low","ps":6,"t20":20.0,"p40":21.0,"tot":41.0},{"n":"ابراهيم علي عبدالله الفايز","id":"1163262882","c":"2-1","g":"2","t":[{"unit":1,"score":0.0,"max":9.0,"status":"missing_no_tests"},{"unit":2,"score":0.0,"max":8.0,"status":"missing_no_tests"},{"unit":3,"score":0.0,"max":10.0,"status":"missing_no_tests"},{"unit":4,"score":0.0,"max":10.0,"status":"missing_no_tests"}],"hs":[0,0,0,0],"hw":[1,0,0,0],"hp":[0,"missing","missing",0],"dp":0,"db":"Low","ps":6,"t20":0.0,"p40":8.5,"tot":8.5},{"n":"احمد فهد نحيطر الشمري","id":"1161593254","c":"2-1","g":"2","t":[{"unit":1,"score":1.0,"max":9.0,"status":"completed"},{"unit":2,"score":4.44,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":5.56,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":10.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[0,1,0,1],"hp":[0,"missing","missing",0],"dp":149,"db":"Mid","ps":8,"t20":11.11,"p40":13.0,"tot":24.11},{"n":"احمد نجر معتق العتيبي","id":"1166406635","c":"2-1","g":"2","t":[{"unit":1,"score":6.0,"max":9.0,"status":"completed"},{"unit":2,"score":5.33,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":6.67,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":6.67,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,"missing","missing",0],"dp":52,"db":"Low","ps":6,"t20":13.33,"p40":6.0,"tot":19.33},{"n":"تركي سعد ناصر الشهراني","id":"1163225459","c":"2-1","g":"2","t":[{"unit":1,"score":6.0,"max":9.0,"status":"completed"},{"unit":2,"score":5.33,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":6.67,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":6.67,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,"missing","missing",0],"dp":46,"db":"Low","ps":6,"t20":13.33,"p40":6.0,"tot":19.33},{"n":"تركي عبدالعزيز عبدالرحمن السعيد","id":"1163042805","c":"2-1","g":"2","t":[{"unit":1,"score":7.0,"max":9.0,"status":"completed"},{"unit":2,"score":6.0,"max":8.0,"status":"completed"},{"unit":3,"score":8.43,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":10.0,"max":10.0,"status":"completed"}],"hs":[1,0,1,0],"hw":[1,1,1,1],"hp":[1,"missing","missing",1],"dp":151,"db":"Mid","ps":8,"t20":16.85,"p40":33.0,"tot":49.85},{"n":"حمود ماجد حمود العلي","id":"1166417301","c":"2-1","g":"2","t":[{"unit":1,"score":5.62,"max":9.0,"status":"missing_averaged"},{"unit":2,"score":5.0,"max":8.0,"status":"completed"},{"unit":3,"score":6.25,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":6.25,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,1],"hp":[0,"missing","missing",0],"dp":177,"db":"High","ps":10,"t20":12.5,"p40":12.5,"tot":25.0},{"n":"خالد فيصل احمد الملاحي","id":"1163210386","c":"2-1","g":"2","t":[{"unit":1,"score":7.0,"max":9.0,"status":"completed"},{"unit":2,"score":4.0,"max":8.0,"status":"completed"},{"unit":3,"score":5.26,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":3.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,"missing","missing",0],"dp":52,"db":"Low","ps":6,"t20":10.52,"p40":6.0,"tot":16.52},{"n":"راكان سعد مطر الشلوي","id":"1165979996","c":"2-1","g":"2","t":[{"unit":1,"score":6.0,"max":9.0,"status":"completed"},{"unit":2,"score":0.0,"max":8.0,"status":"zero_score"},{"unit":3,"score":3.33,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":3.33,"max":10.0,"status":"missing_averaged"}],"hs":[1,0,0,0],"hw":[1,0,0,0],"hp":[1,"missing","missing",0],"dp":81,"db":"Low","ps":6,"t20":6.67,"p40":16.0,"tot":22.67},{"n":"زياد طارق صالح الدسيماني","id":"1166511624","c":"2-1","g":"2","t":[{"unit":1,"score":10.0,"max":9.0,"status":"completed"},{"unit":2,"score":6.0,"max":8.0,"status":"completed"},{"unit":3,"score":8.5,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":8.0,"max":10.0,"status":"completed"}],"hs":[1,0,1,1],"hw":[1,0,1,1],"hp":[1,"missing","missing",1],"dp":128,"db":"Mid","ps":8,"t20":17.0,"p40":33.0,"tot":50.0},{"n":"سلطان عبدالرحمن صالح القعدي","id":"1166391456","c":"2-1","g":"2","t":[{"unit":1,"score":9.0,"max":9.0,"status":"completed"},{"unit":2,"score":7.0,"max":8.0,"status":"completed"},{"unit":3,"score":9.38,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":9.38,"max":10.0,"status":"missing_averaged"}],"hs":[1,1,1,1],"hw":[1,1,1,1],"hp":[1,"missing","missing",1],"dp":78,"db":"Low","ps":6,"t20":18.75,"p40":36.0,"tot":54.75},{"n":"سلمان عبدالرحمن محمد الخطيب","id":"1165967868","c":"2-1","g":"2","t":[{"unit":1,"score":5.0,"max":9.0,"status":"completed"},{"unit":2,"score":3.0,"max":8.0,"status":"completed"},{"unit":3,"score":4.65,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":4.65,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,"missing","missing",0],"dp":76,"db":"Low","ps":6,"t20":9.31,"p40":6.0,"tot":15.31},{"n":"سليمان داود سليمان الحربي","id":"1166142123","c":"2-1","g":"2","t":[{"unit":1,"score":8.0,"max":9.0,"status":"completed"},{"unit":2,"score":5.0,"max":8.0,"status":"completed"},{"unit":3,"score":7.38,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":7.0,"max":10.0,"status":"completed"}],"hs":[1,0,1,1],"hw":[1,0,1,1],"hp":[1,"missing","missing",1],"dp":158,"db":"Mid","ps":8,"t20":14.76,"p40":33.0,"tot":47.76},{"n":"سليمان ناصر عيد العنزي","id":"1165963495","c":"2-1","g":"2","t":[{"unit":1,"score":5.0,"max":9.0,"status":"completed"},{"unit":2,"score":4.44,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":5.56,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":5.56,"max":10.0,"status":"missing_averaged"}],"hs":[1,1,0,1],"hw":[1,1,1,1],"hp":[1,"missing","missing",1],"dp":163,"db":"Mid","ps":8,"t20":11.11,"p40":35.5,"tot":46.61},{"n":"صالح سليمان صالح اليحيى","id":"1166084507","c":"2-1","g":"2","t":[{"unit":1,"score":3.0,"max":9.0,"status":"completed"},{"unit":2,"score":2.0,"max":8.0,"status":"completed"},{"unit":3,"score":2.92,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":2.92,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,"missing","missing",0],"dp":44,"db":"Low","ps":6,"t20":5.83,"p40":6.0,"tot":11.83},{"n":"صالح سليمان عبدالله التويجري","id":"1163283342","c":"2-1","g":"2","t":[{"unit":1,"score":8.0,"max":9.0,"status":"completed"},{"unit":2,"score":4.0,"max":8.0,"status":"completed"},{"unit":3,"score":6.94,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":6.94,"max":10.0,"status":"missing_averaged"}],"hs":["missing","missing","missing","missing"],"hw":["missing","missing","missing","missing"],"hp":["missing","missing","missing","missing"],"dp":100,"db":"Mid","ps":8,"t20":13.89,"p40":8.0,"tot":21.89},{"n":"عبدالأله عبدالرحمن محمد الجطيل","id":"1165109396","c":"2-1","g":"2","t":[{"unit":1,"score":6.0,"max":9.0,"status":"completed"},{"unit":2,"score":5.33,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":6.67,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":6.67,"max":10.0,"status":"missing_averaged"}],"hs":["missing",0,0,0],"hw":["missing",0,0,0],"hp":["missing","missing","missing",0],"dp":16,"db":"Low","ps":6,"t20":13.33,"p40":6.0,"tot":19.33},{"n":"عبدالاله عيسى سبيل الحربي","id":"1166337863","c":"2-1","g":"2","t":[{"unit":1,"score":7.88,"max":9.0,"status":"missing_averaged"},{"unit":2,"score":7.0,"max":8.0,"status":"completed"},{"unit":3,"score":8.75,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":8.75,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,"missing","missing",0],"dp":73,"db":"Low","ps":6,"t20":17.5,"p40":6.0,"tot":23.5},{"n":"عبدالرحمن بندر عبدالرحمن العبيد","id":"1167929304","c":"2-1","g":"2","t":[{"unit":1,"score":6.0,"max":9.0,"status":"completed"},{"unit":2,"score":5.0,"max":8.0,"status":"completed"},{"unit":3,"score":6.46,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":6.46,"max":10.0,"status":"missing_averaged"}],"hs":["missing",0,0,0],"hw":["missing",0,0,0],"hp":["missing","missing","missing",0],"dp":40,"db":"Low","ps":6,"t20":12.92,"p40":6.0,"tot":18.92},{"n":"عبدالله صالح بن علي السلامه","id":"1166439479","c":"2-1","g":"2","t":[{"unit":1,"score":7.0,"max":9.0,"status":"completed"},{"unit":2,"score":5.0,"max":8.0,"status":"completed"},{"unit":3,"score":7.01,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":7.01,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,"missing","missing",0],"dp":54,"db":"Low","ps":6,"t20":14.03,"p40":6.0,"tot":20.03},{"n":"عبدالوهاب بن منصور بن صالح الغبيوي العتيبي","id":"1166490464","c":"2-1","g":"2","t":[{"unit":1,"score":8.0,"max":9.0,"status":"completed"},{"unit":2,"score":7.11,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":8.89,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":8.89,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,"missing","missing",0],"dp":24,"db":"Low","ps":6,"t20":17.78,"p40":6.0,"tot":23.78},{"n":"عزام سليمان ابراهيم العقيل","id":"1165982297","c":"2-1","g":"2","t":[{"unit":1,"score":6.0,"max":9.0,"status":"completed"},{"unit":2,"score":6.0,"max":8.0,"status":"completed"},{"unit":3,"score":7.08,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":7.08,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,"missing","missing",0],"dp":116,"db":"Mid","ps":8,"t20":14.17,"p40":8.0,"tot":22.17},{"n":"عمر عبدالرحمن عبيد العتيبي","id":"1163027814","c":"2-1","g":"2","t":[{"unit":1,"score":8.0,"max":9.0,"status":"completed"},{"unit":2,"score":6.36,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":7.94,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":7.0,"max":10.0,"status":"completed"}],"hs":[1,1,1,1],"hw":[1,1,1,1],"hp":[1,"missing","missing",1],"dp":167,"db":"High","ps":10,"t20":15.89,"p40":40.0,"tot":55.89},{"n":"عمر يوسف بن عبدالله الحميد","id":"1180321158","c":"2-1","g":"2","t":[{"unit":1,"score":5.0,"max":9.0,"status":"completed"},{"unit":2,"score":3.0,"max":8.0,"status":"completed"},{"unit":3,"score":4.65,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":4.65,"max":10.0,"status":"missing_averaged"}],"hs":["missing",0,0,0],"hw":["missing",0,0,0],"hp":["missing","missing","missing",0],"dp":40,"db":"Low","ps":6,"t20":9.31,"p40":6.0,"tot":15.31},{"n":"فارس صالح محمد القاسم","id":"1165889211","c":"2-1","g":"2","t":[{"unit":1,"score":7.0,"max":9.0,"status":"completed"},{"unit":2,"score":7.0,"max":8.0,"status":"completed"},{"unit":3,"score":8.26,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":8.26,"max":10.0,"status":"missing_averaged"}],"hs":[1,0,0,0],"hw":[1,0,0,0],"hp":[1,"missing","missing",1],"dp":49,"db":"Low","ps":6,"t20":16.53,"p40":21.0,"tot":37.53},{"n":"فراس خالد سليمان الدخيل الله","id":"1162554750","c":"2-1","g":"2","t":[{"unit":1,"score":5.0,"max":9.0,"status":"completed"},{"unit":2,"score":5.0,"max":8.0,"status":"completed"},{"unit":3,"score":5.9,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":5.9,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,1,0],"hw":[0,1,0,1],"hp":[0,"missing","missing",0],"dp":76,"db":"Low","ps":6,"t20":11.81,"p40":13.5,"tot":25.31},{"n":"فيصل ناصر سعود العمار","id":"1166094969","c":"2-1","g":"2","t":[{"unit":1,"score":7.0,"max":9.0,"status":"completed"},{"unit":2,"score":3.0,"max":8.0,"status":"completed"},{"unit":3,"score":5.76,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":5.76,"max":10.0,"status":"missing_averaged"}],"hs":[1,1,1,1],"hw":[1,1,1,1],"hp":[1,"missing","missing",1],"dp":131,"db":"Mid","ps":8,"t20":11.53,"p40":38.0,"tot":49.53},{"n":"مؤيد ماجد محمد العتيق","id":"1166633618","c":"2-1","g":"2","t":[{"unit":1,"score":4.0,"max":9.0,"status":"completed"},{"unit":2,"score":4.0,"max":8.0,"status":"completed"},{"unit":3,"score":4.72,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":4.72,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,"missing","missing",0],"dp":120,"db":"Mid","ps":8,"t20":9.44,"p40":8.0,"tot":17.44},{"n":"محمد أنس محمد الخليوي","id":"1161493950","c":"2-1","g":"2","t":[{"unit":1,"score":6.0,"max":9.0,"status":"completed"},{"unit":2,"score":7.0,"max":8.0,"status":"completed"},{"unit":3,"score":7.81,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":8.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,"missing","missing",0],"dp":148,"db":"Mid","ps":8,"t20":15.61,"p40":8.0,"tot":23.61},{"n":"محمد ابراهيم صالح المطرودي","id":"1163078825","c":"2-1","g":"2","t":[{"unit":1,"score":9.0,"max":9.0,"status":"missing_averaged"},{"unit":2,"score":8.0,"max":8.0,"status":"completed"},{"unit":3,"score":10.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":10.0,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,"missing","missing",0],"dp":48,"db":"Low","ps":6,"t20":20.0,"p40":6.0,"tot":26.0},{"n":"محمد غالب عبدالرحمن الفهد","id":"1162400988","c":"2-1","g":"2","t":[{"unit":1,"score":8.0,"max":9.0,"status":"completed"},{"unit":2,"score":8.0,"max":8.0,"status":"completed"},{"unit":3,"score":9.63,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":10.0,"max":10.0,"status":"completed"}],"hs":[1,1,1,1],"hw":[1,1,1,1],"hp":[1,"missing","missing",1],"dp":256,"db":"High","ps":10,"t20":19.26,"p40":40.0,"tot":59.26},{"n":"محمد مساعد عبدالله الهطلاني","id":"1166065084","c":"2-1","g":"2","t":[{"unit":1,"score":8.0,"max":9.0,"status":"completed"},{"unit":2,"score":6.0,"max":8.0,"status":"completed"},{"unit":3,"score":8.46,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":9.0,"max":10.0,"status":"completed"}],"hs":[1,0,0,1],"hw":[1,0,0,1],"hp":[1,"missing","missing",1],"dp":163,"db":"Mid","ps":8,"t20":16.93,"p40":28.0,"tot":44.93},{"n":"محمد يوسف بن عبدالله الحميد","id":"1161093404","c":"2-1","g":"2","t":[{"unit":1,"score":6.0,"max":9.0,"status":"completed"},{"unit":2,"score":5.33,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":6.67,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":6.67,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,"missing","missing",0],"dp":51,"db":"Low","ps":6,"t20":13.33,"p40":6.0,"tot":19.33},{"n":"محمد يوسف بن محمد الحربي","id":"1166566800","c":"2-1","g":"2","t":[{"unit":1,"score":5.0,"max":9.0,"status":"completed"},{"unit":2,"score":3.0,"max":8.0,"status":"completed"},{"unit":3,"score":3.77,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":2.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,"missing","missing",0],"dp":34,"db":"Low","ps":6,"t20":7.54,"p40":6.0,"tot":13.54},{"n":"مشاري محمد صالح الحجاج","id":"1163139478","c":"2-1","g":"2","t":[{"unit":1,"score":8.0,"max":9.0,"status":"completed"},{"unit":2,"score":6.0,"max":8.0,"status":"completed"},{"unit":3,"score":8.19,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":8.19,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,"missing","missing",0],"dp":95,"db":"Low","ps":6,"t20":16.39,"p40":6.0,"tot":22.39},{"n":"معاذ علي محمد بن عون","id":"1161962640","c":"2-1","g":"2","t":[{"unit":1,"score":6.0,"max":9.0,"status":"completed"},{"unit":2,"score":6.0,"max":8.0,"status":"completed"},{"unit":3,"score":8.06,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":10.0,"max":10.0,"status":"completed"}],"hs":[1,1,1,1],"hw":[1,1,1,1],"hp":[1,"missing","missing",1],"dp":157,"db":"Mid","ps":8,"t20":16.11,"p40":38.0,"tot":54.11},{"n":"ناصر عبدالعزيز ناصر السلمي","id":"1162405367","c":"2-1","g":"2","t":[{"unit":1,"score":4.0,"max":9.0,"status":"completed"},{"unit":2,"score":4.0,"max":8.0,"status":"completed"},{"unit":3,"score":4.72,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":4.72,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[1,1,1,1],"hp":[1,"missing","missing",0],"dp":76,"db":"Low","ps":6,"t20":9.44,"p40":21.0,"tot":30.44},{"n":"نايف صالح بن مطلق الشبرمي","id":"1165463918","c":"2-1","g":"2","t":[{"unit":1,"score":7.0,"max":9.0,"status":"completed"},{"unit":2,"score":4.0,"max":8.0,"status":"completed"},{"unit":3,"score":6.39,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":6.39,"max":10.0,"status":"missing_averaged"}],"hs":["missing",0,0,0],"hw":["missing",0,0,0],"hp":["missing","missing","missing",0],"dp":4,"db":"Low","ps":6,"t20":12.78,"p40":6.0,"tot":18.78},{"n":"نواف بن أنس بن علي السعوي","id":"1162471286","c":"2-1","g":"2","t":[{"unit":1,"score":7.0,"max":9.0,"status":"completed"},{"unit":2,"score":6.22,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":7.78,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":7.78,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,"missing","missing",0],"dp":67,"db":"Low","ps":6,"t20":15.56,"p40":6.0,"tot":21.56},{"n":"ياسر سعود بن عبدالعزيز النقيثان","id":"1161876360","c":"2-1","g":"2","t":[{"unit":1,"score":7.0,"max":9.0,"status":"completed"},{"unit":2,"score":4.0,"max":8.0,"status":"completed"},{"unit":3,"score":7.26,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":9.0,"max":10.0,"status":"completed"}],"hs":[1,1,1,1],"hw":[1,1,1,1],"hp":[1,"missing","missing",1],"dp":225,"db":"High","ps":10,"t20":14.52,"p40":40.0,"tot":54.52},{"n":"يوسف زياد مخلد العتيبي","id":"1166445377","c":"2-1","g":"2","t":[{"unit":1,"score":7.88,"max":9.0,"status":"missing_averaged"},{"unit":2,"score":6.0,"max":8.0,"status":"completed"},{"unit":3,"score":8.75,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":10.0,"max":10.0,"status":"completed"}],"hs":[1,0,0,0],"hw":[1,0,0,0],"hp":[1,"missing","missing",0],"dp":135,"db":"Mid","ps":8,"t20":17.5,"p40":18.0,"tot":35.5},{"n":"أحمد فهد بن ابراهيم الجارالله","id":"1166690733","c":"2-2","g":"2","t":[{"unit":1,"score":5.0,"max":9.0,"status":"completed"},{"unit":2,"score":4.44,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":5.56,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":5.56,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[1,0,0,1],"hp":[0,"missing","missing",0],"dp":52,"db":"Low","ps":6,"t20":11.11,"p40":11.0,"tot":22.11},{"n":"أسامه فهد محمد المزيني","id":"1166506798","c":"2-2","g":"2","t":[{"unit":1,"score":3.38,"max":9.0,"status":"missing_averaged"},{"unit":2,"score":3.0,"max":8.0,"status":"completed"},{"unit":3,"score":3.75,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":3.75,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,"missing","missing",0],"dp":12,"db":"Low","ps":6,"t20":7.5,"p40":6.0,"tot":13.5},{"n":"ابراهيم احمد ابراهيم الحمد","id":"1166885374","c":"2-2","g":"2","t":[{"unit":1,"score":2.0,"max":9.0,"status":"completed"},{"unit":2,"score":3.0,"max":8.0,"status":"completed"},{"unit":3,"score":3.99,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":6.0,"max":10.0,"status":"completed"}],"hs":[0,1,0,0],"hw":[0,1,0,1],"hp":[0,"missing","missing",0],"dp":92,"db":"Low","ps":6,"t20":7.98,"p40":13.5,"tot":21.48},{"n":"احمد بدر احمد العصيمي","id":"1166703536","c":"2-2","g":"2","t":[{"unit":1,"score":7.0,"max":9.0,"status":"completed"},{"unit":2,"score":2.0,"max":8.0,"status":"completed"},{"unit":3,"score":5.09,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":5.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[0,0,1,0],"hp":[1,"missing","missing",0],"dp":165,"db":"High","ps":10,"t20":10.19,"p40":17.5,"tot":27.69},{"n":"البراء بن سليمان بن صالح العميريني","id":"1166861417","c":"2-2","g":"2","t":[{"unit":1,"score":6.0,"max":9.0,"status":"completed"},{"unit":2,"score":5.33,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":6.67,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":6.67,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[1,1,0,0],"hp":[0,"missing","missing",0],"dp":107,"db":"Mid","ps":8,"t20":13.33,"p40":13.0,"tot":26.33},{"n":"اياد خالد عبدالله الصقري","id":"1166856037","c":"2-2","g":"2","t":[{"unit":1,"score":3.0,"max":9.0,"status":"completed"},{"unit":2,"score":6.0,"max":8.0,"status":"completed"},{"unit":3,"score":5.42,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":5.42,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,1,0],"hp":[0,"missing","missing",0],"dp":72,"db":"Low","ps":6,"t20":10.83,"p40":8.5,"tot":19.33},{"n":"اياس صالح عبدالعزيز الراجحي","id":"1163866781","c":"2-2","g":"2","t":[{"unit":1,"score":8.0,"max":9.0,"status":"completed"},{"unit":2,"score":6.36,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":7.94,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":7.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,1],"hw":[1,0,0,1],"hp":[1,"missing","missing",1],"dp":268,"db":"High","ps":10,"t20":15.89,"p40":27.5,"tot":43.39},{"n":"بدر سلطان مرسال الشمري","id":"1166743706","c":"2-2","g":"2","t":[{"unit":1,"score":4.0,"max":9.0,"status":"completed"},{"unit":2,"score":2.0,"max":8.0,"status":"completed"},{"unit":3,"score":5.31,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":9.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,"missing","missing",0],"dp":94,"db":"Low","ps":6,"t20":10.63,"p40":6.0,"tot":16.63},{"n":"تميم فيصل عبدالله العيدان","id":"1166709137","c":"2-2","g":"2","t":[{"unit":1,"score":0.0,"max":9.0,"status":"missing_no_tests"},{"unit":2,"score":0.0,"max":8.0,"status":"missing_no_tests"},{"unit":3,"score":0.0,"max":10.0,"status":"missing_no_tests"},{"unit":4,"score":0.0,"max":10.0,"status":"missing_no_tests"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,"missing","missing",0],"dp":70,"db":"Low","ps":6,"t20":0.0,"p40":6.0,"tot":6.0},{"n":"حاتم علي بن محمد الهويشل","id":"1167178993","c":"2-2","g":"2","t":[{"unit":1,"score":6.0,"max":9.0,"status":"completed"},{"unit":2,"score":4.0,"max":8.0,"status":"completed"},{"unit":3,"score":5.83,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":5.83,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,"missing","missing",0],"dp":64,"db":"Low","ps":6,"t20":11.67,"p40":6.0,"tot":17.67},{"n":"خالد صالح بن سليمان الخليفه","id":"1163347964","c":"2-2","g":"2","t":[{"unit":1,"score":6.0,"max":9.0,"status":"completed"},{"unit":2,"score":6.0,"max":8.0,"status":"completed"},{"unit":3,"score":8.06,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":10.0,"max":10.0,"status":"completed"}],"hs":[1,1,1,1],"hw":[1,1,1,1],"hp":[1,"missing","missing",1],"dp":348,"db":"High","ps":10,"t20":16.11,"p40":40.0,"tot":56.11},{"n":"راشد نايف بن صبر العنزي","id":"1163620824","c":"2-2","g":"2","t":[{"unit":1,"score":2.0,"max":9.0,"status":"completed"},{"unit":2,"score":1.78,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":2.22,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":2.22,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[1,0,0,0],"hp":[0,"missing","missing",0],"dp":17,"db":"Low","ps":6,"t20":4.44,"p40":8.5,"tot":12.94},{"n":"زياد محمد احمد باحويرث","id":"1167670122","c":"2-2","g":"2","t":[{"unit":1,"score":10.0,"max":9.0,"status":"completed"},{"unit":2,"score":8.0,"max":8.0,"status":"completed"},{"unit":3,"score":10.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":10.0,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[1,0,0,0],"hp":[1,"missing","missing",0],"dp":185,"db":"High","ps":10,"t20":20.0,"p40":17.5,"tot":37.5},{"n":"سلطان هاني احمد شويكان","id":"1166832202","c":"2-2","g":"2","t":[{"unit":1,"score":7.0,"max":9.0,"status":"completed"},{"unit":2,"score":5.0,"max":8.0,"status":"completed"},{"unit":3,"score":7.01,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":7.01,"max":10.0,"status":"missing_averaged"}],"hs":[1,0,0,1],"hw":[1,0,0,1],"hp":[1,"missing","missing",1],"dp":148,"db":"Mid","ps":8,"t20":14.03,"p40":28.0,"tot":42.03},{"n":"سليمان منصور بن عبدالعزيز السنيدي","id":"1167049087","c":"2-2","g":"2","t":[{"unit":1,"score":1.0,"max":9.0,"status":"completed"},{"unit":2,"score":4.0,"max":8.0,"status":"completed"},{"unit":3,"score":3.06,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":3.06,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,"missing","missing",0],"dp":15,"db":"Low","ps":6,"t20":6.11,"p40":6.0,"tot":12.11},{"n":"صالح سامي متعب المطيري","id":"1166647147","c":"2-2","g":"2","t":[{"unit":1,"score":10.0,"max":9.0,"status":"completed"},{"unit":2,"score":5.0,"max":8.0,"status":"completed"},{"unit":3,"score":8.12,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":8.12,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[1,0,0,0],"hp":[0,"missing","missing",0],"dp":125,"db":"Mid","ps":8,"t20":16.25,"p40":10.5,"tot":26.75},{"n":"طلال خالد بن عبدالعزيز الحيدان","id":"1164014464","c":"2-2","g":"2","t":[{"unit":1,"score":9.0,"max":9.0,"status":"completed"},{"unit":2,"score":5.0,"max":8.0,"status":"completed"},{"unit":3,"score":8.12,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":8.12,"max":10.0,"status":"missing_averaged"}],"hs":[1,1,1,0],"hw":[1,1,1,0],"hp":[1,"missing","missing",0],"dp":84,"db":"Low","ps":6,"t20":16.25,"p40":26.0,"tot":42.25},{"n":"عادل خالد منيف الشمري","id":"1163768466","c":"2-2","g":"2","t":[{"unit":1,"score":2.0,"max":9.0,"status":"completed"},{"unit":2,"score":4.89,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":6.11,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":10.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,"missing","missing",0],"dp":25,"db":"Low","ps":6,"t20":12.22,"p40":6.0,"tot":18.22},{"n":"عبدالعزيز عبدالله عبدالعزيز اللاحم","id":"1167177615","c":"2-2","g":"2","t":[{"unit":1,"score":4.0,"max":9.0,"status":"completed"},{"unit":2,"score":3.0,"max":8.0,"status":"completed"},{"unit":3,"score":4.1,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":4.1,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[1,0,0,0],"hp":[0,"missing","missing",0],"dp":62,"db":"Low","ps":6,"t20":8.19,"p40":8.5,"tot":16.69},{"n":"عبدالعزيز علي عبدالعزيز الخضيري","id":"1163667759","c":"2-2","g":"2","t":[{"unit":1,"score":5.0,"max":9.0,"status":"completed"},{"unit":2,"score":4.0,"max":8.0,"status":"completed"},{"unit":3,"score":6.19,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":8.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[1,0,0,1],"hp":[1,"missing","missing",0],"dp":62,"db":"Low","ps":6,"t20":12.37,"p40":16.0,"tot":28.37},{"n":"عبدالله راشد احمد العصيمي","id":"1164008342","c":"2-2","g":"2","t":[{"unit":1,"score":8.0,"max":9.0,"status":"completed"},{"unit":2,"score":7.0,"max":8.0,"status":"completed"},{"unit":3,"score":9.21,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":10.0,"max":10.0,"status":"completed"}],"hs":[1,1,0,1],"hw":[1,1,0,1],"hp":[1,"missing","missing",1],"dp":329,"db":"High","ps":10,"t20":18.43,"p40":35.0,"tot":53.43},{"n":"عبدالله عباس بن سليمان الطيار","id":"1166678373","c":"2-2","g":"2","t":[{"unit":1,"score":7.0,"max":9.0,"status":"completed"},{"unit":2,"score":2.0,"max":8.0,"status":"completed"},{"unit":3,"score":5.14,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":5.14,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,"missing","missing",0],"dp":37,"db":"Low","ps":6,"t20":10.28,"p40":6.0,"tot":16.28},{"n":"عبدالملك فيصل ابراهيم الخليفه","id":"1163519596","c":"2-2","g":"2","t":[{"unit":1,"score":5.0,"max":9.0,"status":"completed"},{"unit":2,"score":7.0,"max":8.0,"status":"completed"},{"unit":3,"score":8.1,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":10.0,"max":10.0,"status":"completed"}],"hs":[1,1,1,1],"hw":[1,1,1,1],"hp":[1,"missing","missing",1],"dp":104,"db":"Mid","ps":8,"t20":16.2,"p40":38.0,"tot":54.2},{"n":"علي فهد علي الجاسر","id":"1166798783","c":"2-2","g":"2","t":[{"unit":1,"score":4.0,"max":9.0,"status":"completed"},{"unit":2,"score":5.0,"max":8.0,"status":"completed"},{"unit":3,"score":5.23,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":5.0,"max":10.0,"status":"completed"}],"hs":[1,1,0,0],"hw":[1,1,0,0],"hp":[1,"missing","missing",0],"dp":53,"db":"Low","ps":6,"t20":10.46,"p40":21.0,"tot":31.46},{"n":"عمر خالد عبدالله الراجحي","id":"1163352543","c":"2-2","g":"2","t":[{"unit":1,"score":5.0,"max":9.0,"status":"completed"},{"unit":2,"score":2.0,"max":8.0,"status":"completed"},{"unit":3,"score":6.02,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":10.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[0,0,0,1],"hp":[1,"missing","missing",0],"dp":153,"db":"Mid","ps":8,"t20":12.04,"p40":15.5,"tot":27.54},{"n":"عمر سليمان عبدالكريم السديس","id":"1163411083","c":"2-2","g":"2","t":[{"unit":1,"score":3.0,"max":9.0,"status":"completed"},{"unit":2,"score":2.0,"max":8.0,"status":"completed"},{"unit":3,"score":2.92,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":2.92,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,"missing","missing",0],"dp":65,"db":"Low","ps":6,"t20":5.83,"p40":6.0,"tot":11.83},{"n":"عيد سلطان عيد السبيعي","id":"1166855757","c":"2-2","g":"2","t":[{"unit":1,"score":3.0,"max":9.0,"status":"completed"},{"unit":2,"score":5.0,"max":8.0,"status":"completed"},{"unit":3,"score":5.86,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":8.0,"max":10.0,"status":"completed"}],"hs":[1,0,0,0],"hw":[1,0,0,0],"hp":[1,"missing","missing",0],"dp":75,"db":"Low","ps":6,"t20":11.72,"p40":16.0,"tot":27.72},{"n":"فارس جلال سليمان القميع","id":"1166858587","c":"2-2","g":"2","t":[{"unit":1,"score":2.25,"max":9.0,"status":"missing_averaged"},{"unit":2,"score":2.0,"max":8.0,"status":"completed"},{"unit":3,"score":2.5,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":2.5,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,1],"hp":[0,"missing","missing",0],"dp":130,"db":"Mid","ps":8,"t20":5.0,"p40":10.5,"tot":15.5},{"n":"فهد فيصل ناصر العمار","id":"1166691376","c":"2-2","g":"2","t":[{"unit":1,"score":10.0,"max":9.0,"status":"completed"},{"unit":2,"score":8.0,"max":8.0,"status":"completed"},{"unit":3,"score":10.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":10.0,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[1,0,0,0],"hp":[0,"missing","missing",0],"dp":146,"db":"Mid","ps":8,"t20":20.0,"p40":10.5,"tot":30.5},{"n":"فهد مشاري بن محمد العمار","id":"1163523101","c":"2-2","g":"2","t":[{"unit":1,"score":2.0,"max":9.0,"status":"completed"},{"unit":2,"score":4.0,"max":8.0,"status":"completed"},{"unit":3,"score":3.61,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":3.61,"max":10.0,"status":"missing_averaged"}],"hs":[1,1,1,1],"hw":[1,1,1,1],"hp":[1,"missing","missing",1],"dp":"missing","db":"missing","ps":0,"t20":7.22,"p40":30.0,"tot":37.22},{"n":"مؤيد عبدالرحمن مرضى السلمى","id":"1163441890","c":"2-2","g":"2","t":[{"unit":1,"score":9.0,"max":9.0,"status":"missing_averaged"},{"unit":2,"score":8.0,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":10.0,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":10.0,"max":10.0,"status":"completed"}],"hs":[1,0,0,0],"hw":[1,0,0,0],"hp":[1,"missing","missing",0],"dp":32,"db":"Low","ps":6,"t20":20.0,"p40":16.0,"tot":36.0},{"n":"محمد بن علي بن محمد العمار","id":"1163724329","c":"2-2","g":"2","t":[{"unit":1,"score":6.0,"max":9.0,"status":"completed"},{"unit":2,"score":5.0,"max":8.0,"status":"completed"},{"unit":3,"score":6.46,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":6.46,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,"missing","missing",0],"dp":"missing","db":"missing","ps":0,"t20":12.92,"p40":0.0,"tot":12.92},{"n":"محمد عبدالله عبدالعزيز الراجحي","id":"1164058115","c":"2-2","g":"2","t":[{"unit":1,"score":6.0,"max":9.0,"status":"completed"},{"unit":2,"score":7.0,"max":8.0,"status":"completed"},{"unit":3,"score":7.71,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":7.71,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[1,0,0,0],"hp":[1,"missing","missing",0],"dp":97,"db":"Low","ps":6,"t20":15.42,"p40":13.5,"tot":28.92},{"n":"محمد عبدالله محمد النافع","id":"1164055616","c":"2-2","g":"2","t":[{"unit":1,"score":7.0,"max":9.0,"status":"completed"},{"unit":2,"score":6.0,"max":8.0,"status":"completed"},{"unit":3,"score":8.43,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":10.0,"max":10.0,"status":"completed"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,"missing","missing",0],"dp":78,"db":"Low","ps":6,"t20":16.85,"p40":6.0,"tot":22.85},{"n":"محمد فيصل بن سعود الثنيان","id":"1163459397","c":"2-2","g":"2","t":[{"unit":1,"score":3.0,"max":9.0,"status":"completed"},{"unit":2,"score":3.0,"max":8.0,"status":"completed"},{"unit":3,"score":3.54,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":3.54,"max":10.0,"status":"missing_averaged"}],"hs":[1,1,1,0],"hw":[1,1,1,0],"hp":[0,"missing","missing",0],"dp":178,"db":"High","ps":10,"t20":7.08,"p40":25.0,"tot":32.08},{"n":"محمد موسى عبدالله العمار","id":"1167124393","c":"2-2","g":"2","t":[{"unit":1,"score":0.0,"max":9.0,"status":"zero_score"},{"unit":2,"score":5.0,"max":8.0,"status":"completed"},{"unit":3,"score":3.12,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":3.12,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,"missing","missing",0],"dp":76,"db":"Low","ps":6,"t20":6.25,"p40":6.0,"tot":12.25},{"n":"مشاري سعود عبدالله سجا","id":"1164010199","c":"2-2","g":"2","t":[{"unit":1,"score":5.0,"max":9.0,"status":"completed"},{"unit":2,"score":4.44,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":5.56,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":5.56,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,0],"hw":[0,0,0,0],"hp":[0,"missing","missing",0],"dp":142,"db":"Mid","ps":8,"t20":11.11,"p40":8.0,"tot":19.11},{"n":"مهند حمود محمد الشمري","id":"1163737933","c":"2-2","g":"2","t":[{"unit":1,"score":7.88,"max":9.0,"status":"missing_averaged"},{"unit":2,"score":7.0,"max":8.0,"status":"completed"},{"unit":3,"score":8.75,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":8.75,"max":10.0,"status":"missing_averaged"}],"hs":[1,0,0,1],"hw":[1,0,0,1],"hp":[1,"missing","missing",1],"dp":94,"db":"Low","ps":6,"t20":17.5,"p40":26.0,"tot":43.5},{"n":"نواف بدر غازي النزال","id":"1163724691","c":"2-2","g":"2","t":[{"unit":1,"score":3.0,"max":9.0,"status":"completed"},{"unit":2,"score":4.0,"max":8.0,"status":"completed"},{"unit":3,"score":6.11,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":10.0,"max":10.0,"status":"completed"}],"hs":[1,1,1,1],"hw":[1,1,1,1],"hp":[1,"missing","missing",1],"dp":151,"db":"Mid","ps":8,"t20":12.22,"p40":38.0,"tot":50.22},{"n":"نواف سليمان احمد الخزيم","id":"1163900861","c":"2-2","g":"2","t":[{"unit":1,"score":6.0,"max":9.0,"status":"completed"},{"unit":2,"score":6.0,"max":8.0,"status":"completed"},{"unit":3,"score":6.39,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":5.0,"max":10.0,"status":"completed"}],"hs":[0,0,1,1],"hw":[1,1,1,1],"hp":[0,"missing","missing",1],"dp":211,"db":"High","ps":10,"t20":12.78,"p40":30.0,"tot":42.78},{"n":"يوسف عبدالله عبدالعزيز الفدا","id":"1163817180","c":"2-2","g":"2","t":[{"unit":1,"score":2.0,"max":9.0,"status":"completed"},{"unit":2,"score":1.78,"max":8.0,"status":"missing_averaged"},{"unit":3,"score":2.22,"max":10.0,"status":"missing_averaged"},{"unit":4,"score":2.22,"max":10.0,"status":"missing_averaged"}],"hs":[0,0,0,1],"hw":[0,0,1,1],"hp":[0,"missing","missing",1],"dp":19,"db":"Low","ps":6,"t20":4.44,"p40":18.5,"tot":22.94}]};
+
+    const inputEl = document.getElementById('studentIdInput');
+    inputEl.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') searchStudent();
+    });
+
+    // Check URL parameter ?id=...
+    window.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const qId = params.get('id');
+      if (qId) {
+        inputEl.value = qId.trim();
+        searchStudent();
+      }
+    });
+
+    function normalizeDigits(str) {
+      const arabicNums = '٠١٢٣٤٥٦٧٨٩';
+      return str.replace(/[٠-٩]/g, d => arabicNums.indexOf(d)).replace(/\s+/g, '').trim();
+    }
+
+    function searchStudent() {
+      const raw = inputEl.value;
+      const cleanId = normalizeDigits(raw);
+      const errEl = document.getElementById('errorMsg');
+      const reportEl = document.getElementById('report-section');
+
+      if (!cleanId) {
+        errEl.textContent = 'الرجاء إدخال رقم الهوية أولاً. (Please enter a Student ID number.)';
+        errEl.style.display = 'block';
+        reportEl.style.display = 'none';
+        return;
+      }
+
+      const student = DB.students.find(s => s.id === cleanId);
+      if (!student) {
+        errEl.textContent = 'لم يتم العثور على طالب برقم الهوية: ' + cleanId + ' — تأكد من الرقم وحاول مرة أخرى.';
+        errEl.style.display = 'block';
+        reportEl.style.display = 'none';
+        return;
+      }
+
+      errEl.style.display = 'none';
+      renderReport(student);
+      reportEl.style.display = 'block';
+    }
+
+    function renderReport(st) {
+      const w = DB.weights[st.g];
+      document.getElementById('stName').textContent = st.n;
+      document.getElementById('stId').textContent = st.id;
+      document.getElementById('stClass').textContent = st.c;
+      document.getElementById('stGrade').textContent = st.g === '1' ? 'الأول المتوسط (Grade 1)' : 'الثاني المتوسط (Grade 2)';
+
+      document.getElementById('stTotal').textContent = st.tot.toFixed(2).replace(/\.00$/, '');
+      document.getElementById('stTests20').textContent = st.t20.toFixed(2).replace(/\.00$/, '');
+      document.getElementById('stPerf40').textContent = st.p40.toFixed(2).replace(/\.00$/, '');
+      document.getElementById('stPartScore').textContent = st.ps;
+
+      const dojoText = st.dp === 'missing'
+        ? 'بيانات ClassDojo مفقودة (Missing)'
+        : `نقاط ClassDojo: ${st.dp} نقطة (${st.db})`;
+      document.getElementById('stDojoDetail').textContent = dojoText;
+
+      // Track all missing / incomplete items
+      const missingItems = [];
+
+      // 1. Render Tests
+      const tbody = document.getElementById('testsTableBody');
+      tbody.innerHTML = '';
+      st.t.forEach(t => {
+        const tr = document.createElement('tr');
+        let badgeHtml = '';
+        if (t.status === 'completed') {
+          badgeHtml = '<span class="badge badge-success">مكتمل / مرصود (Completed)</span>';
+        } else if (t.status === 'missing_averaged') {
+          badgeHtml = '<span class="badge badge-warn">مفقود — تم تعويضه بالمتوسط (Averaged)</span>';
+          if (t.unit !== 3) {
+            missingItems.push(`اختبار الوحدة ${t.unit} (Unit ${t.unit} Test) — غير مرصود (مُعوّض بالمتوسط)`);
+          }
+        } else if (t.status === 'missing_no_tests') {
+          badgeHtml = '<span class="badge badge-danger">مفقود — لا يوجد أي اختبار فعلي (Missing)</span>';
+          if (t.unit !== 3) {
+            missingItems.push(`اختبار الوحدة ${t.unit} (Unit ${t.unit} Test) — مفقود (0)`);
+          }
+        } else if (t.status === 'zero_score') {
+          badgeHtml = '<span class="badge badge-danger">درجة صفر (0 Score)</span>';
+          missingItems.push(`اختبار الوحدة ${t.unit} (Unit ${t.unit} Test) — الدرجة 0`);
+        }
+
+        tr.innerHTML = `
+          <td><strong>اختبار الوحدة ${t.unit} (Unit ${t.unit})</strong></td>
+          <td style="font-family:Inter,sans-serif;font-weight:700;">${t.score}</td>
+          <td style="font-family:Inter,sans-serif;">${t.max}</td>
+          <td>${badgeHtml}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      // 2. Render Homeworks & Projects
+      const categories = [
+        {
+          key: 'hs',
+          title: 'واجبات التحدث (Speaking)',
+          count: w.speaking_items,
+          ptsEach: w.pts_speaking,
+          values: st.hs,
+          labelPrefix: 'تحدث (Speaking)'
+        },
+        {
+          key: 'hw',
+          title: 'واجبات الكتابة (Writing)',
+          count: w.writing_items,
+          ptsEach: w.pts_writing,
+          values: st.hw,
+          labelPrefix: 'كتابة (Writing)'
+        },
+        {
+          key: 'hp',
+          title: 'المشاريع (Projects)',
+          count: w.project_items,
+          ptsEach: w.pts_project,
+          values: st.hp,
+          labelPrefix: 'مشروع (Project)'
+        }
+      ];
+
+      const hwGrid = document.getElementById('hwGrid');
+      hwGrid.innerHTML = '';
+
+      categories.forEach(cat => {
+        let earned = 0;
+        let itemsHtml = '';
+        // For projects, grade 1 uses [1,2,4] (index 0,1,3) and grade 2 uses [1,4] (index 0,3)
+        // Let's inspect active indices cleanly:
+        const activeIndices = cat.key === 'hp'
+          ? (st.g === '1' ? [0, 1, 3] : [0, 3])
+          : [0, 1, 2, 3];
+
+        activeIndices.forEach((idx, displayNum) => {
+          const val = cat.values[idx];
+          const unitNum = idx + 1;
+          let statusBadge = '';
+          if (val === 1 || val === '1') {
+            earned += cat.ptsEach;
+            statusBadge = '<span class="badge badge-success">مكتمل (1)</span>';
+          } else if (val === 'missing') {
+            statusBadge = '<span class="badge badge-warn">مفقود (Missing)</span>';
+            missingItems.push(`${cat.labelPrefix} ${unitNum} — مفقود (Missing)`);
+          } else {
+            statusBadge = '<span class="badge badge-danger">غير مُسلّم / 0 (Not Done)</span>';
+            missingItems.push(`${cat.labelPrefix} ${unitNum} — غير مكتمل (0)`);
+          }
+
+          itemsHtml += `
+            <div class="hw-item">
+              <span>${cat.labelPrefix} — الوحدة ${unitNum}</span>
+              ${statusBadge}
+            </div>
+          `;
+        });
+
+        const catScore = Math.min(10, Math.round(earned * 100) / 100);
+        const box = document.createElement('div');
+        box.className = 'hw-box';
+        box.innerHTML = `
+          <div class="hw-box-header">
+            <span>${cat.title}</span>
+            <span class="badge badge-info" style="font-family:Inter,sans-serif;">${catScore} / 10</span>
+          </div>
+          ${itemsHtml}
+        `;
+        hwGrid.appendChild(box);
+      });
+
+      if (st.dp === 'missing') {
+        missingItems.push('نقاط المشاركة في ClassDojo — مفقودة (Missing)');
+      }
+
+      // 3. Update Missing Alert Box
+      const alertBox = document.getElementById('missingAlert');
+      const alertTitle = document.getElementById('missingTitle');
+      const alertList = document.getElementById('missingList');
+      alertList.innerHTML = '';
+
+      if (missingItems.length === 0) {
+        alertBox.className = 'missing-alert all-clear';
+        alertTitle.textContent = 'ممتاز! جميع الاختبارات والواجبات المطلوبة مكتملة ومرصودة (No Missing Items)';
+      } else {
+        alertBox.className = 'missing-alert';
+        alertTitle.textContent = `تنبيه: يوجد (${missingItems.length}) مهام أو اختبارات مفقودة / غير مكتملة (Missing & Incomplete Items):`;
+        missingItems.forEach(item => {
+          const li = document.createElement('li');
+          li.textContent = '• ' + item;
+          alertList.appendChild(li);
+        });
+      }
+    }
+  </script>
+</body>
+</html>
